@@ -23,11 +23,10 @@ async function bootstrap(opts={}){
  const publicReading=env.IWASEA_PUBLIC_READING==='1',publicModel=env.IWASEA_PUBLIC_MODEL==='1';
  if(publicModel&&(!publicReading||!httpsHost))throw Error('IWASEA_PUBLIC_MODEL requires public reading and a trusted loopback HTTPS proxy.');
  if(publicReading&&available&&!password&&!publicModel)throw Error('Set IWASEA_PREVIEW_PASSWORD for a public reading desk with a private model.');
- const proof=gate(publicModel?null:password),clock=opts.clock??Date.now,quota=opts.quota??24;
- const {clientNetwork,openPublicUsage,publicLimits,UsageLimit}=await import('./lib/public-usage.mjs');
- let usage;if(publicModel&&available){try{usage=openPublicUsage(opts.usagePath||(env.STATE_DIRECTORY&&path.join(env.STATE_DIRECTORY,'public-usage.json')),{clock,limits:opts.publicLimits??publicLimits});}catch{console.error('Public model usage accounting is unavailable; offline reading remains available.');}}
+ const proof=gate(publicModel?null:password);
+ const {clientIp,ipRateLimit}=await import('./lib/ip-rate-limit.mjs');
+ const retryAfter=ipRateLimit(opts.clock);
  const engine=await loadTranslator(opts.extraPath??env.TANGUT_DICTIONARY);
- let active=0,starts=[];const workingClients=new Set();
  const app=createServer(async(req,res)=>{
   function json(status,data,headers={}){
    res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));
@@ -63,35 +62,20 @@ async function bootstrap(opts={}){
     if(body.generate!==true||complete.has(result.kind))return json(200,result);
     if(!available)return json(200,{...result,draftStatus:'not-configured'});
     if(!signed)return json(200,{...result,draftStatus:'auth-required'});
-    if(active>=2)return json(200,{...result,draftStatus:'busy'},{'Retry-After':'20'});
-    let client;
-    const limit=e=>json(200,{...result,draftStatus:e.code},e.retryAfter?{'Retry-After':String(e.retryAfter)}:{});
     if(publicModel){
-     const addr=viaHttps&&clientNetwork(req.headers['cf-connecting-ip']);
-     if(!addr)return json(200,{...result,draftStatus:'public-client-unverified'});
-     if(!usage)return json(200,{...result,draftStatus:'public-limits-unavailable'});
-     client=usage.key(addr);
-     if(workingClients.has(client))return json(200,{...result,draftStatus:'busy'},{'Retry-After':'20'});
-     try{usage.reserve(client,'start');}catch(e){if(e instanceof UsageLimit)return limit(e);throw e;}
-     workingClients.add(client);
-    }else{
-     const now=clock();starts=starts.filter(t=>t+900000>now);
-     if(starts.length>=quota)return json(200,{...result,draftStatus:'rate-limit'},{'Retry-After':String(Math.max(1,Math.ceil((starts[0]+900000-now)/1000)))});
-     starts.push(now);
+     const ip=viaHttps&&clientIp(req.headers['cf-connecting-ip']);
+     if(!ip)return json(200,{...result,draftStatus:'public-client-unverified'});
+     const wait=retryAfter(ip);
+     if(wait)return json(429,{...result,draftStatus:'rate-limit'},{'Retry-After':String(wait)});
     }
-    active++;
     const abort=new AbortController(),onClose=()=>{if(!res.writableFinished)abort.abort();};
     res.once('close',onClose);
     try{
      const signal=AbortSignal.any([AbortSignal.timeout(85000),abort.signal]);
-     const beforeRequest=client?({bytes})=>{
-      if(bytes>publicLimits.requestBytes)throw new ProviderError('provider-budget');
-      usage.reserve(client,'call');
-     }:undefined;
-     const draft=await composeText(body.text,result.direction,engine,providerChat(config,opts.fetcher,{signal,beforeRequest,maxRequests:client?publicLimits.requestCalls:12}));
+     const draft=await composeText(body.text,result.direction,engine,providerChat(config,opts.fetcher,{signal}));
      if(!res.destroyed)return json(200,{...result,draftStatus:'generated',draft:draft.translation,draftCalls:draft.calls});
-    }catch(e){if(!res.destroyed){if(e instanceof UsageLimit)return limit(e);return json(200,{...result,draftStatus:e instanceof ProviderError?e.code:'provider-output'});}}
-    finally{res.off('close',onClose);if(client)workingClients.delete(client);active--;}
+    }catch(e){if(!res.destroyed)return json(200,{...result,draftStatus:e instanceof ProviderError?e.code:'provider-output'});}
+    finally{res.off('close',onClose);}
     return;
    }
    if(req.method!=='GET'&&req.method!=='HEAD')return json(405,{error:'Method not allowed.'});
