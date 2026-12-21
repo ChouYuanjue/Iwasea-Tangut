@@ -1,16 +1,25 @@
-document.getElementById('translateBtn').addEventListener('click', async () => {
-  const text = document.getElementById('input').value.trim();
-  if (!text) return;
-  document.getElementById('output').value = '翻译中...';
-  try {
-    const res = await fetch('/api/translate', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text })
-    });
-    const data = await res.json();
-    document.getElementById('output').value = data.translation;
-  } catch (e) {
-    document.getElementById('output').value = '请求出错，请重试';
-  }
-});
+import {createTranslator} from './translator.mjs';
+const $=id=>document.getElementById(id);const read=async n=>{const r=await fetch(new URL('data/'+n+'.json',document.baseURI));if(!r.ok)throw Error(n+' could not be loaded');return r.json();};
+const dir=$('direction'),input=$('input'),status=$('status'),out=$('output'),evidence=$('evidence');let args,engine,result=null,renderedInput='',exampleNo=0;
+const names={'txg-zh':'Tangut','zh-txg':'Chinese','txg-en':'Tangut','en-txg':'English'}, rs={'txg-zh':'zh-txg','zh-txg':'txg-zh','txg-en':'en-txg','en-txg':'txg-en'}, examples={'txg-zh':['𗀋𗀀','𘝶𗦜𘃞。','𘊝𘈩'],'zh-txg':['为什么？','毒蛇','一百零一'],'txg-en':['𗋽','𘝶𗦜𘃞。','𘊝𘈩'],'en-txg':['poisonous snake','Why is that?','one hundred and one']};
+const kinds={passage:'Historical parallel',lexeme:'Dictionary',segments:'Word-by-word reading',none:'No complete match',numeral:'Cardinal number'};
+function el(tag,value,cls){const e=document.createElement(tag);if(value!=null)e.textContent=value;if(cls)e.className=cls;return e;}
+function link(text,url){const a=el('a',text);a.href=url;a.target='_blank';a.rel='noreferrer';return a;}
+function clear(){result=null;out.textContent='';evidence.replaceChildren();$('kind').textContent='';$('copy').hidden=true;}
+function setup(reset=true){$('source-name').textContent=names[dir.value]+' input';input.placeholder=examples[dir.value][0];if(reset){clear();status.textContent='';}exampleNo=0;}
+function show(r){result=r;renderedInput=input.value;evidence.replaceChildren();let badge=kinds[r.kind];if(r.match==='modern-paraphrase')badge='Matched modern paraphrase';if(r.match==='editorial-reading')badge='English reading of a historical parallel';
+ $('kind').textContent=' · '+badge;out.textContent=r.translation||(r.kind==='none'?'No full translation in the local sources.':'See the matching words below; their order is not a sentence translation.');
+ $('copy').hidden=!r.translation;status.textContent=r.unknown.length?'Not in the dictionary: '+r.unknown.join(' · '):'';
+ if(r.alternatives.length)evidence.append(el('p','Other readings: '+r.alternatives.join(' / '),'sample'));
+ if(r.kind==='numeral')evidence.append(link('Place-value rule · '+r.number,r.source));
+ if(r.segments.some(s=>s.type==='word')){evidence.append(el('h2','Words and senses'));for(const s of r.segments.filter(x=>x.type!=='punct')){const a=el('article',null,'entry');a.append(el('strong',s.text));if(!s.choices.length)a.append(el('small','Not in dictionary'));else for(const c of s.choices.slice(0,8)){const item=el('span',c.value);const src=c.source;if(src?.kind==='wiki')item.append(' ',link('↗','https://zh.wiktionary.org/w/index.php?oldid='+src.rev));else if(src?.kind?.startsWith('enwiki'))item.append(' ',link(src.kind==='enwiki-zh'?'EN gloss ↗':'↗','https://en.wiktionary.org/wiki/'+encodeURIComponent(src.title)));else item.append(el('small',' · local file'));if(r.direction.endsWith('-txg'))item.title=c.gloss;a.append(item);}evidence.append(a);}}
+ if(r.passages.length){evidence.append(el('h2',r.kind==='passage'?'Source passage':'Related passages (context only)'));const seen=new Set();for(const p of r.passages){const display=p.txg+(r.direction.includes('en')?p.en:p.zh);if(seen.has(display))continue;seen.add(display);const a=el('article');a.append(el('div',p.txg,'sample'),el('div',p.zh,'sample'));if(p.en)a.append(el('div',p.en,'sample'));if(p.modern)a.append(el('small','Modern Chinese: '+p.modern[0]+' · '));const book=p.id.startsWith('lotus')?'Lotus Sutra 25':'Flower Garland Sutra 77';const tree=p.id.match(/_(\d+)$/)?.[1];a.append(link(book+' · '+tree,'https://github.com/UniversalDependencies/UD_Tangut-MiCA/blob/fa3c722fd7cb740038ec6607a3393e6b027572b9/txg_mica-ud-test.conllu#:~:text='+encodeURIComponent(p.id)));evidence.append(a);if(seen.size>=4)break;}}
+}
+function run(){try{show(engine.analyze(input.value,dir.value));}catch(e){clear();status.textContent=e.message;}}
+async function init(){try{const [passages,lexicon,fold,readings,en,englishReadings]=await Promise.all(['passages','lexicon','search-fold','readings','english-lexicon','english-readings'].map(read));args={passages,lexicon,fold,readings,englishLexicon:en.records,englishReadings};engine=createTranslator(args);$('translate').disabled=false;setup(false);status.textContent='Ready.';const s=engine.stats;$('dictionary-info').textContent=s.passages+' Chinese parallels · '+s.englishReadings+' English readings · '+s.englishEntries+' English dictionary entries.';}catch(e){status.textContent='Could not load the dictionaries: '+e.message;return;}
+ try{const r=await fetch(new URL('api/status',document.baseURI));if(r.headers.get('content-type')?.includes('application/json')&&(await r.json()).modelAvailable)$('draft-panel').hidden=false;}catch{}
+}
+$('translate').onclick=run;dir.onchange=()=>setup();input.oninput=()=>{if(result)clear();status.textContent='';};$('example').onclick=()=>{input.value=examples[dir.value][exampleNo++%examples[dir.value].length];run();};$('swap').onclick=()=>{const v=(result?.translation&&renderedInput===input.value)?result.translation:'';dir.value=rs[dir.value];input.value=v;setup();if(v)run();};input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')run();};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(out.textContent);status.textContent='Copied.';}catch{status.textContent='Select the translation to copy it.';}};
+$('dict').onchange=async()=>{const f=$('dict').files[0];if(!f||!args)return;try{if(f.size>24*1024*1024)throw Error('File limit: 24 MiB');const extra=JSON.parse((await f.text()).replace(/^\uFEFF/,''));if(!Array.isArray(extra)||extra.length>80000)throw Error('Expected an array of up to 80,000 entries.');const clean=extra.filter(e=>e&&typeof e==='object'&&typeof(e.word??e.character??e.txg)==='string'&&(typeof e.explanationCN==='string'||typeof e.explanationEN==='string'||Array.isArray(e.senses)));if(!clean.length)throw Error('No compatible terms found.');engine=createTranslator({...args,extra:clean});$('dictionary-info').textContent='Loaded '+f.name+' in this tab. '+clean.length+' compatible rows.';if(input.value.trim())run();}catch(e){$('dictionary-info').textContent=e.message;}};
+$('draft').onclick=async()=>{const text=input.value,direction=dir.value;if(!text.trim())return;const btn=$('draft');btn.disabled=true;status.textContent='Asking the configured model…';try{const r=await fetch('api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,direction,generate:true})});const j=await r.json();if(text!==input.value||direction!==dir.value)return;if(!r.ok)throw Error(j.error||'Request failed');show(j);if(j.draft){out.textContent=j.draft;$('kind').textContent=' · Model draft';$('copy').hidden=false;}status.textContent=({'not-configured':'No model configured.','busy':'The model is busy.','provider-error':'The model service is unavailable. Local results are retained.','insufficient-evidence':'The model did not produce a usable draft.'})[j.draftStatus]||'';}catch(e){status.textContent=e.message;}finally{btn.disabled=false;}};
+init();

@@ -1,24 +1,8 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>西夏文翻译</title>
-  <!-- 引入在线 Noto Serif Tangut 字体 -->
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tangut&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-</head>
-<body>
-  <div class="container">
-    <textarea id="input" placeholder="输入西夏文" style="font-family:'Noto Serif Tangut';"></textarea>
-    <button id="translateBtn">翻译</button>
-    <textarea id="output" placeholder="翻译结果"></textarea>
-    <div id="notes">
-      <h3>更新日志 / 说明</h3>
-      <ul>
-        <li>v1.0: 初始版本</li>
-      </ul>
-    </div>
-  </div>
-  <script src="script.js"></script>
-</body>
-</html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="Translate between Tangut, Chinese and English, with attested passages and word-by-word evidence."><title>Tangut Translator</title><link rel="stylesheet" href="style.css"></head><body>
+<main><header><p class="mark" aria-hidden="true">𗼇</p><div><h1>Tangut Translator</h1><p>Read a Tangut inscription, recover a passage, or find the words to write one.</p></div></header>
+<section aria-label="Translator"><div class="bar"><label for="direction">Translate</label><select id="direction"><option value="txg-zh">Tangut → 中文</option><option value="zh-txg">中文 → Tangut</option><option value="txg-en">Tangut → English</option><option value="en-txg">English → Tangut</option></select><button id="swap" class="ghost" title="Reverse direction">⇄ Swap</button></div>
+<div class="panels"><div><label for="input" id="source-name">Source</label><textarea id="input" maxlength="8000" rows="5" spellcheck="false"></textarea><div class="actions"><button id="translate" disabled>Translate</button><button id="example" class="ghost">Try an example</button></div></div><div class="result"><p class="field">Translation <span id="kind"></span></p><output id="output" aria-live="polite"></output><button id="copy" class="ghost" hidden>Copy</button></div></div>
+<p id="status" role="status">Opening the dictionaries…</p><div id="evidence"></div></section>
+<details><summary>Dictionaries and model drafts</summary><p>The bundled dictionaries, passages and font work locally; lookup sends no text to a model. Add a compatible Doge JSON dictionary from your device to expand search in either language. It stays in this tab.</p><label for="dict">Load a dictionary</label> <input id="dict" type="file" accept=".json,application/json"><p id="dictionary-info"></p><div id="draft-panel" hidden><p>Ask the server’s configured translation model for a full-sentence draft. This sends the source text and the server’s own lookup evidence to that model; a dictionary imported into this browser is not sent.</p><button id="draft" class="ghost">Request model draft</button></div><p><a href="data/SOURCES.md">Data &amp; attribution</a></p></details>
+</main><script type="module" src="script.js"></script></body></html>

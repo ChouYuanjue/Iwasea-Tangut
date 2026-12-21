@@ -1,0 +1,1 @@
+Noto Serif Tangut, SIL OFL 1.1. Tangut WOFF2 distribution: Fontsource @fontsource/noto-serif-tangut@5.3.1. Source: https://cdn.jsdelivr.net/npm/@fontsource/noto-serif-tangut@5.3.1/files/noto-serif-tangut-tangut-400-normal.woff2 . No changes.
