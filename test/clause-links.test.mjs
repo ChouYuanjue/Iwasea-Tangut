@@ -6,10 +6,10 @@ test('productive conditional/cause construction pairs never complete an orphaned
 });
 test('unrelated clause payloads can share a productive link; the reader only sees rendered material',async()=>{
  const rows={wind:'𗧓',rise:'𘜼',door:'𗉧',shut:'𗖎'};const e={analyze:()=>({translation:'',passages:[]}),senses:{find:([q])=>rows[q]?[{form:rows[q],en:[q],zh:[],match:{kind:'exact',rank:0}}]:[],reading:t=>[...t].map(f=>({form:f})),usage:()=>[]}};
- const attempt={clauses:[{link:'none',units:[{term:'wind'},{term:'rise'}],end:'；'},{link:'consequence',units:[{term:'door'},{term:'shut'}],end:'。'}]};let seq=[{clauses:[{units:[{term:'wind'},{term:'rise'},{term:'door'},{term:'shut'}],end:'。'}]},{choices:[]},{translation:'The wind rose and a door shut.'},{faithful:false,loss:'Causality was not conveyed'},attempt,{choices:[]},{translation:'The door closed because the wind rose.'},{better:'B'}];const never=()=>{throw Error('not a lexical substitution')};
- const r=await groundedDraft('Synthetic payload because the wind rose.','en-txg',e,async()=>JSON.stringify(seq.shift()),never,{audit:true});assert.equal(r.translation,'𗧓𘜼；𘌽𘔼𗉧𗖎。');
+ const attempt={clauses:[{link:'condition',units:[{term:'wind'},{term:'rise'}],end:'；'},{link:'conditionalResult',units:[{term:'door'},{term:'shut'}],end:'。'}]};let seq=[{clauses:[{units:[{term:'wind'},{term:'rise'},{term:'door'},{term:'shut'}],end:'。'}]},{choices:[]},{translation:'The wind rose and a door shut.'},{faithful:false,loss:'The warning became a report of two events'},attempt,{choices:[]},{translation:'If the wind rises, close the door.'},{better:'B'}];const never=()=>{throw Error('not a lexical substitution')};
+ const r=await groundedDraft('If the wind rises, close the door.','en-txg',e,async()=>JSON.stringify(seq.shift()),never,{audit:true});assert.equal(r.translation,'𗓱𗧓𘜼；𗌭𗉧𗖎。');
  let seen;await groundedDraft(r.translation,'txg-en',e,async m=>{seen=JSON.parse(m[1].content);return '{"translation":"The wind rose, so the door was closed."}'},never);
- assert.equal(seen.constructionEvidence[0][0],'𘌽𘔼');assert.ok(!JSON.stringify(seen).includes('Synthetic payload'));
+ assert.equal(seen.constructionEvidence[0][0],'𗓱 … 𗌭 …');assert.ok(!JSON.stringify(seen).includes('If the wind rises'));
 });
 test('local repairs can reorder cause and effect, but never regenerate their people or predicates',()=>{
  const p=clausePair('𗸩𗋽𗟞𗉅𗟻，𘙉𗟜𗀐。');assert.equal(realizePair(p,{kind:'cause',first:1}),'𘙉𗟜𗀐，𘌽𘔼𗸩𗋽𗟞𗉅𗟻。');
@@ -21,4 +21,11 @@ test('reverse clause scope comes from the observed Tangut positions, not text re
  assert.deepEqual(pairedReading('𗸩𗋽，𘌽𘔼𘈎。'),{relation:'causal',because:'𗸩𗋽',therefore:'𘈎'});
  assert.deepEqual(pairedReading('𗓱𗸩，𗌭𘈎。'),{relation:'conditional',when:'𗸩',then:'𘈎'});
  assert.equal(pairedReading('𗸩𘌽𘔼，𘈎。'),null);
+});
+test('a causal prototype cannot replace ordinary translations until its production evidence supports it',async()=>{
+ const {explicitRelation}=await import('../lib/clause-links.mjs');assert.equal(explicitRelation('I shut the door because it was windy.'),false);assert.equal(explicitRelation('如果天黑了，请回家。'),true);
+});
+
+test('normalizing an already postposed conditional marker does not double it',()=>{
+ assert.equal(realizePair(['𗉧𗓱','𘈎'],{kind:'condition',first:0}),'𗓱𗉧，𗌭𘈎。');
 });
