@@ -16,6 +16,8 @@ async function bootstrap(opts={}){
  const env=opts.env??process.env,config=opts.config===undefined?readConfig(env):validateConfig(opts.config),available=Boolean(config.url&&config.model);
  const host=opts.host??env.HOST??'127.0.0.1',password=opts.previewPassword??env.IWASEA_PREVIEW_PASSWORD;
  requirePreviewGate({host,password,config});
+ const publicReading=env.IWASEA_PUBLIC_READING==='1';
+ if(publicReading&&available&&!password)throw Error('Set IWASEA_PREVIEW_PASSWORD for a public reading desk with a model.');
  const proof=gate(password),clock=opts.clock??Date.now,quota=opts.quota??24;
  const engine=await loadTranslator(opts.extraPath??env.TANGUT_DICTIONARY);
  let active=0,starts=[];
@@ -26,8 +28,14 @@ async function bootstrap(opts={}){
   try{
    const u=new URL(req.url,'http://localhost');
    if(req.method==='GET'&&u.pathname==='/healthz')return json(200,{ok:true});
-   if(!allowed(req.headers.authorization,proof))return json(401,{error:'Preview sign-in required.'},{'WWW-Authenticate':'Basic realm="Iwasea preview", charset="UTF-8"'});
-   if(req.method==='GET'&&u.pathname==='/api/status')return json(200,{...engine.stats,modelAvailable:available});
+   const signed=allowed(req.headers.authorization,proof),challenge={'WWW-Authenticate':'Basic realm="Iwasea preview", charset="UTF-8"'};
+   if(!publicReading&&!signed)return json(401,{error:'Preview sign-in required.'},challenge);
+   if(req.method==='GET'&&u.pathname==='/api/status')return json(200,{...engine.stats,modelAvailable:available,modelNeedsLogin:Boolean(available&&publicReading&&proof&&!signed)});
+   if(req.method==='GET'&&u.pathname==='/api/model-access'){
+    if(!available||!publicReading||!proof)return json(404,{error:'Not found.'});
+    if(!signed)return json(401,{error:'Sign in as iwasea to use the model.'},challenge);
+    res.writeHead(303,{Location:'/', 'Cache-Control':'no-store'});return res.end();
+   }
    if(req.method==='POST'&&u.pathname==='/api/translate'){
     if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return json(403,{error:'Cross-origin requests are not allowed.'});
     if(!(req.headers['content-type']||'').startsWith('application/json'))return json(415,{error:'Expected application/json.'});
@@ -35,6 +43,7 @@ async function bootstrap(opts={}){
     let body,result;try{body=JSON.parse(Buffer.concat(chunks));result=engine.analyze(body.text,body.direction??'auto');}catch(e){return json(400,{error:e.message});}
     if(body.generate!==true||complete.has(result.kind))return json(200,result);
     if(!available)return json(200,{...result,draftStatus:'not-configured'});
+    if(!signed)return json(200,{...result,draftStatus:'auth-required'});
     if(active>=2)return json(200,{...result,draftStatus:'busy'},{'Retry-After':'20'});
     const now=clock();starts=starts.filter(t=>t+900000>now);
     if(starts.length>=quota)return json(200,{...result,draftStatus:'rate-limit'},{'Retry-After':String(Math.max(1,Math.ceil((starts[0]+900000-now)/1000)))});

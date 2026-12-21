@@ -24,3 +24,17 @@ test('end-to-end Node HTTP sends bearer auth and uses the returned translation t
   hit++;res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({choices:[{finish_reason:'stop',message:{reasoning_content:'not part of the translation',content:'{"translation":"Thus have I heard:"}'}}]}));
  });await new Promise(r=>gateway.listen(0,'127.0.0.1',r));try{await use({env:{...env,TANGUT_LLM_BASE_URL:'http://127.0.0.1:'+gateway.address().port+'/v1/'}},async(_,post)=>{const [r]=await post('𘌽𗍊𗔘𗧓：');assert.equal(r.draft,'Thus have I heard:');assert.equal(r.draftCalls,1);assert.equal(hit,1);});}finally{gateway.closeAllConnections();await new Promise(r=>gateway.close(r));}
 });
+test('a public reading desk protects only model use, behind a loopback reverse proxy too',async()=>{
+ const live={...env,HOST:'127.0.0.1',IWASEA_PUBLIC_READING:'1'};let calls=0;
+ await assert.rejects(bootstrap({env:{...live,IWASEA_PREVIEW_PASSWORD:''}}),/public reading desk with a model/);
+ await use({env:live,fetcher:async()=>{calls++;return Response.json({choices:[{finish_reason:'stop',message:{content:'{"translation":"Thus have I heard:"}'}}]});}},async(base,signed)=>{
+  const r=await fetch(base+'/');assert.equal(r.status,200);assert.match(await r.text(),/Iwasea/);
+  const anonymousStatus=await(await fetch(base+'/api/status')).json();assert.equal(anonymousStatus.modelNeedsLogin,true);
+  const body=text=>({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text,direction:'txg-en',generate:true})});
+  const gated=await(await fetch(base+'/api/translate',body('𘌽𗍊𗔘𗧓：'))).json();assert.equal(gated.draftStatus,'auth-required');
+  const local=await(await fetch(base+'/api/translate',body('𗴺𘆝𗅋𗍰。'))).json();assert.equal(local.translation,'The mother does not ride the horse.');assert.equal(calls,0);
+  const challenge=await fetch(base+'/api/model-access');assert.equal(challenge.status,401);assert.match(challenge.headers.get('www-authenticate'),/Iwasea preview/);
+  const accepted=await fetch(base+'/api/model-access',{headers:{authorization},redirect:'manual'});assert.equal(accepted.status,303);assert.equal(accepted.headers.get('location'),'/');
+  const [draft]=await signed('𘌽𗍊𗔘𗧓：');assert.equal(draft.draft,'Thus have I heard:');assert.equal(calls,1);
+ });
+});

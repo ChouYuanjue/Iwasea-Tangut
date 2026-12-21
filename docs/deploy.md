@@ -12,7 +12,7 @@ Use the host's secret manager or copy `.env.example` to the ignored `.env` on th
 | `TANGUT_LLM_MODEL` | Exact model ID returned by this gateway, not a UI display label. |
 | `TANGUT_LLM_API_KEY` | Bearer credential for that gateway; omit only for a service that does not require authorization. |
 
-Keys belong in environment secrets, never in browser code, command-line arguments, Git or chat. On Unix, use owner-only permissions for a secret file (`chmod 600 .env`). Choose an independent login password with at least 16 characters for `IWASEA_PREVIEW_PASSWORD`; the preview username is `iwasea`. Do not reuse the gateway key here.
+To publish the offline reading desk without sharing any model quota, set `IWASEA_PUBLIC_READING=1` and configure the preview password before enabling a model. Model-backed text then has its own browser sign-in; bundled passages stay public. With the flag unset, the password gates the entire preview.\n\nKeys belong in environment secrets, never in browser code, command-line arguments, Git or chat. On Unix, use owner-only permissions for a secret file (`chmod 600 .env`). Choose an independent login password with at least 16 characters for `IWASEA_PREVIEW_PASSWORD`; the preview username is `iwasea`. Do not reuse the gateway key here.
 
 **Example server configuration.** Replace the placeholder URL and model ID with values from your gateway.
 
