@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {clauseLinks,readingLinks,clausePair,realizePair} from '../lib/clause-links.mjs';import {groundedDraft} from '../lib/grounded-draft.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {clauseLinks,readingLinks,clausePair,realizePair,pairedReading} from '../lib/clause-links.mjs';import {groundedDraft} from '../lib/grounded-draft.mjs';
 test('productive conditional/cause construction pairs never complete an orphaned link',()=>{
  assert.deepEqual(clauseLinks(['conditionalResult','none','condition']),['','','']);
  assert.deepEqual(clauseLinks(['consequence','consequence','condition','conditionalResult']),['','𘌽𘔼','𗓱','𗌭']);
@@ -16,4 +16,9 @@ test('local repairs can reorder cause and effect, but never regenerate their peo
  assert.equal(realizePair(['𗉃𘄛','𗅋𗉧'],{kind:'condition',first:0,prohibitResult:true}),'𗓱𗉃𘄛，𗌭𗷙𗉧。');
  assert.equal(realizePair(['𗉃𘄛','𗅋𗉧'],{kind:'condition',first:0,prohibitResult:false}),'𗓱𗉃𘄛，𗌭𗅋𗉧。');assert.equal(realizePair(p,{kind:'none',first:1}),null);
  assert.equal(clausePair('𗉧。𗉧。𗉧。'),null);
+});
+test('reverse clause scope comes from the observed Tangut positions, not text remembered from a forward request',()=>{
+ assert.deepEqual(pairedReading('𗸩𗋽，𘌽𘔼𘈎。'),{relation:'causal',because:'𗸩𗋽',therefore:'𘈎'});
+ assert.deepEqual(pairedReading('𗓱𗸩，𗌭𘈎。'),{relation:'conditional',when:'𗸩',then:'𘈎'});
+ assert.equal(pairedReading('𗸩𘌽𘔼，𘈎。'),null);
 });
