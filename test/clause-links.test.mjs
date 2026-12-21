@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {clauseLinks,readingLinks} from '../lib/clause-links.mjs';import {groundedDraft} from '../lib/grounded-draft.mjs';
+import test from 'node:test';import assert from 'node:assert/strict';import {clauseLinks,readingLinks,clausePair,realizePair} from '../lib/clause-links.mjs';import {groundedDraft} from '../lib/grounded-draft.mjs';
 test('productive conditional/cause construction pairs never complete an orphaned link',()=>{
  assert.deepEqual(clauseLinks(['conditionalResult','none','condition']),['','','']);
  assert.deepEqual(clauseLinks(['consequence','consequence','condition','conditionalResult']),['','𘌽𘔼','𗓱','𗌭']);
@@ -10,4 +10,10 @@ test('unrelated clause payloads can share a productive link; the reader only see
  const r=await groundedDraft('Synthetic payload because the wind rose.','en-txg',e,async()=>JSON.stringify(seq.shift()),never,{audit:true});assert.equal(r.translation,'𗧓𘜼；𘌽𘔼𗉧𗖎。');
  let seen;await groundedDraft(r.translation,'txg-en',e,async m=>{seen=JSON.parse(m[1].content);return '{"translation":"The wind rose, so the door was closed."}'},never);
  assert.equal(seen.constructionEvidence[0][0],'𘌽𘔼');assert.ok(!JSON.stringify(seen).includes('Synthetic payload'));
+});
+test('local repairs can reorder cause and effect, but never regenerate their people or predicates',()=>{
+ const p=clausePair('𗸩𗋽𗟞𗉅𗟻，𘙉𗟜𗀐。');assert.equal(realizePair(p,{kind:'cause',first:1}),'𘙉𗟜𗀐，𘌽𘔼𗸩𗋽𗟞𗉅𗟻。');
+ assert.equal(realizePair(['𗉃𘄛','𗅋𗉧'],{kind:'condition',first:0,prohibitResult:true}),'𗓱𗉃𘄛，𗌭𗷙𗉧。');
+ assert.equal(realizePair(['𗉃𘄛','𗅋𗉧'],{kind:'condition',first:0,prohibitResult:false}),'𗓱𗉃𘄛，𗌭𗅋𗉧。');assert.equal(realizePair(p,{kind:'none',first:1}),null);
+ assert.equal(clausePair('𗉧。𗉧。𗉧。'),null);
 });
