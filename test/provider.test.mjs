@@ -26,7 +26,7 @@ test('end-to-end Node HTTP sends bearer auth and uses the returned translation t
 });
 test('a public reading desk protects only model use, behind a loopback reverse proxy too',async()=>{
  const live={...env,HOST:'127.0.0.1',IWASEA_PUBLIC_READING:'1'};let calls=0;
- await assert.rejects(bootstrap({env:{...live,IWASEA_PREVIEW_PASSWORD:''}}),/public reading desk with a model/);
+ await assert.rejects(bootstrap({env:{...live,IWASEA_PREVIEW_PASSWORD:''}}),/public reading desk with a private model/);
  await use({env:live,fetcher:async()=>{calls++;return Response.json({choices:[{finish_reason:'stop',message:{content:'{"translation":"Thus have I heard:"}'}}]});}},async(base,signed)=>{
   const r=await fetch(base+'/');assert.equal(r.status,200);assert.match(await r.text(),/Iwasea/);
   const anonymousStatus=await(await fetch(base+'/api/status')).json();assert.equal(anonymousStatus.modelNeedsLogin,true);
