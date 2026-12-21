@@ -11,11 +11,15 @@ function allowed(header,proof){if(!proof)return true;
  return timingSafeEqual(digest(Buffer.from(header.slice(6),'base64')),proof);
 }
 async function bootstrap(opts={}){
- const {readConfig,validateConfig,requirePreviewGate}=await import('./lib/provider-config.mjs');
+ const {readConfig,validateConfig,requirePreviewGate,isLoopback}=await import('./lib/provider-config.mjs');
  const {loadTranslator}=await import('./lib/core.mjs'),{providerChat,ProviderError}=await import('./lib/draft.mjs'),{composeText}=await import('./public/compose.mjs');
  const env=opts.env??process.env,config=opts.config===undefined?readConfig(env):validateConfig(opts.config),available=Boolean(config.url&&config.model);
  const host=opts.host??env.HOST??'127.0.0.1',password=opts.previewPassword??env.IWASEA_PREVIEW_PASSWORD;
  requirePreviewGate({host,password,config});
+ // Set this only behind a trusted, local terminator. Never honor a client's forwarded scheme on a network bind.
+ const httpsHost=env.IWASEA_HTTPS_HOST?.trim().toLowerCase();
+ if(httpsHost&&(!isLoopback(host)||!/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/u.test(httpsHost)))
+  throw Error('IWASEA_HTTPS_HOST requires an exact DNS hostname and a loopback HOST.');
  const publicReading=env.IWASEA_PUBLIC_READING==='1';
  if(publicReading&&available&&!password)throw Error('Set IWASEA_PREVIEW_PASSWORD for a public reading desk with a model.');
  const proof=gate(password),clock=opts.clock??Date.now,quota=opts.quota??24;
@@ -27,6 +31,16 @@ async function bootstrap(opts={}){
   }
   try{
    const u=new URL(req.url,'http://localhost');
+   const headerHost=req.headers.host?.toLowerCase();
+   if(httpsHost&&[httpsHost,httpsHost+':80',httpsHost+':443'].includes(headerHost)){
+    const protocol=req.headers['x-forwarded-proto'];
+    if(protocol==='http'){
+     const target='https://'+httpsHost+u.pathname+u.search;
+     res.writeHead(308,{Location:target,'Cache-Control':'no-store'});return res.end();
+    }
+    if(protocol!=='https')return json(400,{error:'Cannot verify the public scheme.'});
+    res.setHeader('Strict-Transport-Security','max-age=86400');
+   }
    if(req.method==='GET'&&u.pathname==='/healthz')return json(200,{ok:true});
    const signed=allowed(req.headers.authorization,proof),challenge={'WWW-Authenticate':'Basic realm="Iwasea preview", charset="UTF-8"'};
    if(!publicReading&&!signed)return json(401,{error:'Preview sign-in required.'},challenge);

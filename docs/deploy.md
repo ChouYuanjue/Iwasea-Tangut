@@ -35,7 +35,7 @@ This calls authenticated `GET /models` only and prints no key. If another compat
 
 ## 2. Run a private preview
 
-**Node.js 22+ host:** `npm start`. No package installs or local inference processes are needed. Set `HOST=0.0.0.0` only for a managed HTTPS ingress; let the host supply `PORT` or use port 3000. On a VPS use the default loopback bind behind an HTTPS reverse proxy on the same machine, preserving the original Host header. Allow 90 seconds for the translation request.
+**Node.js 22+ host:** `npm start`. No package installs or local inference processes are needed. Set `HOST=0.0.0.0` only for a managed HTTPS ingress; let the host supply `PORT` or use port 3000. On a VPS use the default loopback bind behind an HTTPS reverse proxy on the same machine, preserving the original Host header. Allow 90 seconds for the translation request. For a loopback application behind a trusted HTTPS reverse proxy, set `IWASEA_HTTPS_HOST` to the exact public hostname (no scheme or path) and have the proxy overwrite `X-Forwarded-Proto`. Iwasea will redirect that hostname’s HTTP requests to HTTPS and leave the loopback health check alone. Do not trust an Internet-facing client to set this header.
 
 **Docker on a VPS:** leave `HOST` unset in the env file; the container listens on all interfaces internally. Expose the host port only on loopback and terminate HTTPS at a reverse proxy.
 

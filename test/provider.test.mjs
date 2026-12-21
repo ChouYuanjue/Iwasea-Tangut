@@ -1,4 +1,4 @@
-import test from 'node:test';import {createServer} from 'node:http';import assert from 'node:assert/strict';import {bootstrap} from '../server.js';import {listProviderModels} from '../lib/draft.mjs';import {readConfig} from '../lib/provider-config.mjs';
+import test from 'node:test';import {createServer,request as httpRequest} from 'node:http';import assert from 'node:assert/strict';import {bootstrap} from '../server.js';import {listProviderModels} from '../lib/draft.mjs';import {readConfig} from '../lib/provider-config.mjs';
 const base='https://gateway.example.invalid/openai/v1';
 const env={TANGUT_LLM_BASE_URL:base+'/',TANGUT_LLM_MODEL:'deepseek/deepseek-v4.1-flash',TANGUT_LLM_API_KEY:'example-unit-test-fixture',IWASEA_PREVIEW_PASSWORD:'preview password fixture only',HOST:'0.0.0.0'};
 const authorization='Basic '+Buffer.from('iwasea:'+env.IWASEA_PREVIEW_PASSWORD).toString('base64');
@@ -36,5 +36,23 @@ test('a public reading desk protects only model use, behind a loopback reverse p
   const challenge=await fetch(base+'/api/model-access');assert.equal(challenge.status,401);assert.match(challenge.headers.get('www-authenticate'),/Iwasea preview/);
   const accepted=await fetch(base+'/api/model-access',{headers:{authorization},redirect:'manual'});assert.equal(accepted.status,303);assert.equal(accepted.headers.get('location'),'/');
   const [draft]=await signed('𘌽𗍊𗔘𗧓：');assert.equal(draft.draft,'Thus have I heard:');assert.equal(calls,1);
+ });
+});
+test('only an explicitly trusted loopback ingress and known host apply HTTPS policy',async()=>{
+ const name='iwasea.example.test',opts={env:{HOST:'127.0.0.1',IWASEA_HTTPS_HOST:name}};
+ await assert.rejects(bootstrap({env:{HOST:'0.0.0.0',IWASEA_HTTPS_HOST:name}}),/loopback HOST/);
+ await assert.rejects(bootstrap({env:{HOST:'127.0.0.1',IWASEA_HTTPS_HOST:'https://'+name+'/'} }),/exact DNS hostname/);
+ await use(opts,async(base)=>{
+  const request=(path,host,proto)=>new Promise((resolve,reject)=>{
+   httpRequest(base+path,{headers:{...(host?{Host:host}:{}),...(proto?{'X-Forwarded-Proto':proto}:{})}},async res=>{
+    const chunks=[];for await(const c of res)chunks.push(c);
+    resolve({status:res.statusCode,headers:new Headers(res.headers),json:()=>JSON.parse(Buffer.concat(chunks))});
+   }).on('error',reject).end();
+  });
+  const rel='/api/model-access?arg=https%3A%2F%2Fother.example%2F';const sent=await request(rel,name,'http');assert.equal(sent.status,308);assert.equal(sent.headers.get('location'),'https://'+name+rel);assert.equal(sent.headers.get('www-authenticate'),null);
+  const good=await request('/healthz',name,'https');assert.deepEqual(await good.json(),{ok:true});assert.equal(good.headers.get('strict-transport-security'),'max-age=86400');
+  const local=await request('/healthz');assert.equal(local.status,200);assert.equal(local.headers.get('strict-transport-security'),null);
+  const other=await request('/healthz','another.example.test','http');assert.equal(other.status,200);assert.equal(other.headers.get('location'),null);
+  const notTrusted=await request('/healthz',name,'https,http');assert.equal(notTrusted.status,400);
  });
 });
