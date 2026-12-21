@@ -24,3 +24,8 @@ test('blind check accepts a paraphrase and optional verification outages preserv
   const r=await groundedDraft('A new English source including five concepts.','en-txg',engine,chat,legacy);assert.equal(r.translation,'𘜁𗉧𗖎𗂥𗼮。');assert.equal(seen.length,fail?3:4);
  }
 });
+import {concordance} from '../lib/concordance.mjs';
+test('concordance retrieves a short shared phrase inside a new, mostly unrelated line without pretending an exact match',()=>{
+ const rows=['𗼮𗄼𗂥','𗖎𗉧','𗂥𗐺','𘜁𘓯','𘈎𗖎'].map((txg,i)=>({txg,id:'t'+i,zh:'test '+i}));
+ const get=concordance(rows);const p=get('𘈎𘜁𗼮𗄼𘜁𘈎');assert.equal(p[0].id,'t0');assert.deepEqual(p[0].shared,['𗼮𗄼']);assert.deepEqual(get('𘜁。𘓯'),[]);
+});
