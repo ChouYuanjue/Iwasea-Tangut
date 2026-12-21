@@ -23,7 +23,7 @@ test('coordinations can have empty conjunction tokens without dropping or duplic
   };
   assert.equal(
     renderGroups(expandPlan(source, p).clauses[0].units, (x) => x.term),
-    'I herbook、hisbag A、B𗏣 send',
+    'I shegenitivebook、hegenitivebag A、B𗏣 send',
   );
   p.clauses[0].phrases[2].words = [];
   assert.equal(expandPlan(source, p), null);
@@ -79,4 +79,17 @@ test('a failed competing planner cannot erase the surviving text; reader receive
   const result = await groundedDraft(source, 'en-txg', engine, chat, () => assert.fail('legacy'));
   assert.equal(reads, 1);
   assert.equal(result.translation, '𗧓 𗳺 𗍳𗏣 𗹓。');
+});
+
+test('an ordinary conjunction is not a transfer trigger; prohibitions retain the established path', async () => {
+  const engine = { analyze: () => ({}), senses: { find: () => [{form:'𗧓',en:['I'],zh:[]}] } };
+  for (const [source, dir] of [['Good work gives joy and hope.', 'en-txg'], ['不要把电脑给他和她。','zh-txg']]) {
+    const systems = [];
+    const chat = async ([m]) => {
+      systems.push(m.content);
+      return JSON.stringify({clauses:[{units:[{term:'I'}]}], choices:[]});
+    };
+    await groundedDraft(source, dir, engine, chat, () => assert.fail('legacy'));
+    assert.ok(systems.length && !systems.some(s => s.includes('compact plan')));
+  }
 });
