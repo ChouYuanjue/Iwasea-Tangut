@@ -29,3 +29,8 @@ test('a causal prototype cannot replace ordinary translations until its producti
 test('normalizing an already postposed conditional marker does not double it',()=>{
  assert.equal(realizePair(['𗉧𗓱','𘈎'],{kind:'condition',first:0}),'𗓱𗉧，𗌭𘈎。');
 });
+
+test('inability is not an instruction: test the source mood and surface evidence together',async()=>{
+const {possibleProhibitionLoss:f}=await import('../lib/clause-links.mjs');const target='𗉧𗖎，𗅋𗊝𗊧。';assert.equal(f('If it is closed, do not cross.',target,'One cannot cross if it is closed.'),true);
+assert.equal(f('If it is closed, you cannot cross.',target,'You cannot cross.'),false);assert.equal(f('If it is closed, do not cross.',target,'Do not cross if it is closed.'),false);
+});
