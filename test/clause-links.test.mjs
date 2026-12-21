@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {clauseLinks,readingLinks} from '../lib/clause-links.mjs';import {groundedDraft} from '../lib/grounded-draft.mjs';
+test('productive conditional/cause construction pairs never complete an orphaned link',()=>{
+ assert.deepEqual(clauseLinks(['conditionalResult','none','condition']),['','','']);
+ assert.deepEqual(clauseLinks(['consequence','consequence','condition','conditionalResult']),['','𘌽𘔼','𗓱','𗌭']);
+ assert.equal(readingLinks('𗓱𘝶。').length,0);assert.equal(readingLinks('𗓱𘝶，𗌭𘔼。').length,1);
+});
+test('unrelated clause payloads can share a productive link; the reader only sees rendered material',async()=>{
+ const rows={wind:'𗧓',rise:'𘜼',door:'𗉧',shut:'𗖎'};const e={analyze:()=>({translation:'',passages:[]}),senses:{find:([q])=>rows[q]?[{form:rows[q],en:[q],zh:[],match:{kind:'exact',rank:0}}]:[],reading:t=>[...t].map(f=>({form:f})),usage:()=>[]}};
+ let seq=[{clauses:[{link:'none',units:[{term:'wind'},{term:'rise'}],end:'；'},{link:'consequence',units:[{term:'door'},{term:'shut'}],end:'。'}]},{choices:[]}];const never=()=>{throw Error('not a lexical substitution')};
+ const r=await groundedDraft('Synthetic payload.','en-txg',e,async()=>JSON.stringify(seq.shift()),never,{audit:false});assert.equal(r.translation,'𗧓𘜼；𘌽𘔼𗉧𗖎。');
+ let seen;await groundedDraft(r.translation,'txg-en',e,async m=>{seen=JSON.parse(m[1].content);return '{"translation":"The wind rose, so the door was closed."}'},never);
+ assert.equal(seen.constructionEvidence[0][0],'𘌽𘔼');assert.ok(!JSON.stringify(seen).includes('Synthetic payload'));
+});
