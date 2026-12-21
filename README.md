@@ -1,8 +1,8 @@
-[![Iwasea. Read Tangut. Write back. Two typeset characters give the title Sea of Characters.](docs/gallery/masthead.png)](https://iwasea.runnelzhang.com/)
+[![Iwasea. Read Tangut. Write back.](docs/gallery/masthead.png)](https://iwasea.runnelzhang.com/)
 
 # Iwasea
 
-**A translation desk for Tangut, Chinese and English.** Read a line of Tangut beside its Classical Chinese parallel and an English reading. Or turn the desk around: write a sentence in Chinese or English and see how its words fit together in Tangut.
+**A translation desk for Tangut, Chinese and English.** Read a Tangut manuscript alongside its Classical Chinese parallel and English reading, or compose in Tangut from either language.
 
 [**Open the reading desk →**](https://iwasea.runnelzhang.com/) · [Copy a sample](docs/gallery/examples.txt) · [How it works](#how-iwasea-translates) · [Run it yourself](#run-iwasea) · [中文说明](README.zh-CN.md)
 
@@ -10,81 +10,71 @@
 
 ## Read a manuscript line
 
-![An attested line from the Avataṃsaka Sūtra, its Chinese parallel 何以故？, and its English reading “Why is that?”](docs/gallery/historical.png)
+![A Tangut line from the Avataṃsaka Sūtra, its Chinese parallel 何以故？, and its English reading “Why is that?”](docs/gallery/historical.png)
 
-Start with [the three-character question](docs/gallery/examples.txt) illustrated here. In **Tangut → Chinese**, the desk finds *何以故？* at passage 34 of the *Avataṃsaka Sūtra*, volume 77. Switch to **Tangut → English** and the same line reads *Why is that?* The Chinese is the paired historical text; the English was written for this edition. The passage identifier below the answer lets you find the line again.
-
-A single character is another way in. Look up its senses, then read passages where it actually occurs. When a nearby line is a useful parallel rather than a match, it appears as context rather than taking the place of the submitted sentence.
+Paste [the three-character question](docs/gallery/examples.txt). In **Tangut → Chinese**, the desk finds *何以故？* in the *Avataṃsaka Sūtra*, volume 77, passage `avatamsaka_sutra_0034`. Switch to **Tangut → English** for the editorial reading *Why is that?* Try a single character to explore its senses and see where it occurs.
 
 ## Write in the other direction
 
-![The mother does not ride the horse: the written Tangut signs follow the order mother, horse, not, ride.](docs/gallery/construction.png)
+![The mother does not ride the horse: mother, horse, not, ride.](docs/gallery/construction.png)
 
-Type **The mother does not ride the horse.** This is a newly composed sentence, not a quotation. English puts *does not* before *ride* and *horse* afterward. The Tangut construction moves the object before the verb and places the negative immediately before *ride*. All four pieces can be read in the plate above.
+Type **The mother does not ride the horse.** In the Tangut construction, *horse* precedes the verb, and the negative sits next to *ride*. The four characters read in order: mother, horse, not, ride.
 
-For a different test, try **两只鸟没有听见风声** (“Two birds did not hear the sound of the wind”). The quantity, animal, sound and negation each matter. [The example sheet](docs/gallery/examples.txt) includes both the inputs and the Tangut outputs as selectable text.
+Next try **两只鸟没有听见风声** (“Two birds did not hear the sound of the wind”). The count belongs with the birds, and the negative applies to hearing. [The example sheet](docs/gallery/examples.txt) has the inputs and Tangut outputs.
 
 ## Four ways through the desk
 
 | Starting text | Read or compose | API direction |
 | --- | --- | --- |
-| Tangut | Find the Chinese parallel or a Chinese interpretation | `txg-zh` |
-| Tangut | Read an English rendering and inspect its source | `txg-en` |
-| Chinese | Compose Tangut from a Chinese sentence | `zh-txg` |
-| English | Compose Tangut from an English sentence | `en-txg` |
+| Tangut | Chinese parallel or interpretation | `txg-zh` |
+| Tangut | English reading | `txg-en` |
+| Chinese | Tangut composition | `zh-txg` |
+| English | Tangut composition | `en-txg` |
 
-The answer comes first. Beneath it, the desk distinguishes a passage match from a word sense, numeral, productive construction or model draft. Look there to compare dictionary senses or to see why a familiar line has surfaced. Numerals, supported constructions and bundled source lookup work without a model. For unrestricted text, a configured endpoint can draft against retrieved dictionary senses and passages in all four directions.
+Beneath each answer, the desk shows its source: a passage, dictionary sense, numeral, construction or model draft. Passage lookup, numerals and supported constructions run locally. An OpenAI-compatible endpoint adds model-assisted translation in all four directions.
 
 <details>
-<summary><strong>See the desk with the historical example loaded</strong></summary>
+<summary><strong>Open the reading desk preview</strong></summary>
 
-![Actual Iwasea interface displaying the Tangut question, the English answer “Why is that?”, and the source passage below.](docs/gallery/reading-desk.png)
+![Iwasea showing the Tangut question, its English reading and the linked source passage.](docs/gallery/reading-desk.png)
 
 </details>
 
 ## How Iwasea translates
 
-A Tangut sentence can put a translator in two very different situations. *Why is that?* is already there in the *Avataṃsaka*: the Chinese and Tangut witnesses can be opened side by side. *Meet us by the river before sunrise* has no reason to be there. A system that treats both requests as free writing may rewrite the first. One that treats both as a search may answer the second with the nearest sentence about a river. Iwasea starts by deciding which kind of work is needed, then uses the same collection from two directions: to find Tangut forms for an intended meaning, or to recover a meaning from the forms in front of it.
+*Why is that?* leads into a manuscript. *Meet us by the river before sunrise* starts with an intended meaning. Iwasea uses the same collection for both tasks: the concordance finds a documented passage; the sense index and sentence planner compose new ones.
 
-### A passage is a witness, not a prompt
+### Start with the concordance
 
-The first stop is a concordance. Iwasea indexes the Tangut transcription and the paired Chinese text of each passage, and keeps the reference with the result. It normalizes spelling and punctuation **for search**, without altering the presented source. A modern Chinese paraphrase can lead back to a passage, but stays distinct from its Classical Chinese text; an English editorial reading is another layer again. If the concordance has an exact match, the translator can return it directly. A phrase that merely resembles the input stays below the translation as supporting material. That distinction matters in a small collection: two passages may reuse a stock opening and then say entirely different things.
+Iwasea indexes each Tangut transcription alongside its Classical Chinese parallel and passage identifier. Search folds Chinese character variants and punctuation; the result displays the original text with its modern Chinese and English readings where available. The concordance returns exact passages and shows related lines as context. Numerals, common constructions and reported speech can also be resolved locally: the horse belongs to *ride*, and the negative applies to the action.
 
-Between a quotation and a completely new passage is a useful middle ground. Quantities, common constructions and reported speech can be built from words and rules. In the horse example above, the important thing isn't that the system knows four characters. It's that the horse belongs to *ride*, and that the negative belongs to the riding, not to the mother. Those roles are small enough to assign explicitly. A known passage or a sentence this layer can handle is resolved before the model is called.
+### Plan the clause, then choose the characters
 
-### Writing: plan the sentence before choosing the characters
+For a new sentence, the planner starts with each clause’s participants, action, quantity, time and polarity. Chinese and English inputs share the same plan. Each meaning unit carries lookup terms in both languages, so the index can retrieve several Tangut senses and forms for the model to choose from.
 
-For an unfamiliar sentence, the [character reference](docs/sentence-translation.md) opens a different path. Rather than ask a model to recall rare characters from memory, Iwasea first asks for a plan in ordinary words. Each clause gets its own sequence of meanings, including the people or things involved, number, time and negation. English and Chinese inputs enter the same planner. Each meaning can carry a short English lemma, a Chinese equivalent and alternative names for the **same sense**. Those labels are search keys, not words to concatenate and not an instruction to translate through a finished English sentence.
+A meaning can also be expressed through more elementary words. *Sunrise* becomes *the sun rises*, while *before* establishes that the meeting comes earlier. The planner can describe an unfamiliar object through its function using available Tangut vocabulary. The model selects numbered entries and orders them within each clause; the renderer assembles their indexed forms and supplies exact quantities through the numeral composer.
 
-Then the meaning units become dictionary queries. The sense index gathers the bundled lexicons and, when installed, an additional character reference; it can look for entries in either language and retains distinct Tangut candidates. An absent headword is not the end of a clause. The planner can describe a concept through familiar parts, then reopen the lexicon for those parts. *Sunrise*, for example, can be conveyed as *the sun rises*. That still leaves *before* to do its own job: it connects sunrise to the meeting, not to an ambiguous fragment about the river. The same device can help with a modern term by expressing what it does, rather than swapping it for a vaguely related historical object.
+### Read the Tangut again
 
-The model then chooses among numbered candidate senses. It can arrange the choices inside each clause, but the renderer takes the characters from the indexed entries, not from identifiers or glyphs made up by the model. Exact quantities can draw on the numeral composer. The sentence plan keeps the clauses apart: moving the verb of an embedded event into a different clause can change the story even if every character is individually plausible.
+On the return trip, the reader starts with the Tangut text alone. It searches for multi-character forms and opens their constituent senses alongside nearby passages. Those clues let it read a conventional expression as a whole or interpret a description word by word, then express the sentence in Chinese or English.
 
-### Reading: start again with only the Tangut
-
-Turn the desk around and the information available to the system changes. The reader receives the Tangut text, not the original Chinese or English sentence or the plan used to write it. It walks through the characters in order, looking for known multi-character forms. Where a longer form matches, the reader can also see the senses of its constituent characters; a transparent description need not be read as a stock word. The model then uses these alternatives, with nearby passages as context, to resolve the roles and write a natural Chinese or English sentence. It is a fresh act of reading, not a reconstruction from a hidden copy of the source.
-
-One public run shows why we wanted both directions. We wrote **明天日出之前，我们在河边见面。** and submitted [the resulting Tangut](docs/gallery/examples.txt) in a new request. The reader returned **明天太阳升起之前，我们在河边相见。** The words are different, but the timing, the meeting and its location survive. For another sentence, a missing *before* or a switched participant would be more informative than a nearly identical choice of words. That's what the [round-trip tool](docs/sentence-translation.md#what-the-model-does) helps expose. It lets us ask what the Tangut text actually carries, without confusing the answer with a historical attestation or a judgment of grammaticality by a human reader.
-
-### Four directions, one collection
-
-The interface puts the translation first and keeps its origin with it. The person reading an inscription can move from a line to a word and then to a parallel; the person writing can reverse a sentence to see what made it across. New evidence improves both journeys: a better gloss gives the writer a better option and the reader a better interpretation. The model is part of that design, but the passage index, the dictionary and the constructions each do work of their own. See the [sentence architecture and reproducible probes](docs/sentence-translation.md), or explore the collection behind the desk below.
+In one public run, **明天日出之前，我们在河边见面。** came back as **明天太阳升起之前，我们在河边相见。** The phrasing changed; the time, meeting and place carried through. The [round-trip tool](docs/sentence-translation.md#what-the-model-does) lets you inspect those choices in a fresh reading of [the Tangut output](docs/gallery/examples.txt). See the [sentence architecture](docs/sentence-translation.md) and [coverage checks](docs/translation-coverage.md).
 
 ## The collection
 
 | Shelf | In this edition |
 | --- | --- |
-| Historical parallels | **503 aligned Tangut–Chinese passages** from UD Tangut–MiCA: 84 from the *Lotus Sūtra*, chapter 25, and 419 from the *Avataṃsaka Sūtra*, volume 77. |
-| English readings | **58 editorial readings**, prepared from the Chinese parallels for this edition. |
+| Historical parallels | **503 Tangut–Chinese passages** from UD Tangut–MiCA: 84 from the *Lotus Sūtra*, chapter 25, and 419 from the *Avataṃsaka Sūtra*, volume 77. |
+| English readings | **58 editorial readings** from the Chinese parallels. |
 | Dictionaries | **124 Chinese headwords** from Chinese Wiktionary; **508 English headwords and 658 senses** from English Wiktionary via Wiktextract. |
 | Character reference | Optional server-side reference with **6,000 source rows**; [installation and attribution](docs/sentence-translation.md#install-the-reference). |
-| Chinese search | OpenCC character variants allow simplified and traditional spellings to retrieve the same evidence; the original passage keeps its spelling. |
+| Chinese search | OpenCC maps simplified and traditional forms for lookup. |
 
-Bring your own compatible JSON dictionary through **Dictionaries and sources**. A file opened in the browser stays in that tab. Operators may instead set `TANGUT_DICTIONARY` to a dictionary on the server. The [source catalogue](public/data/SOURCES.md) records origins, snapshots and licenses; [translation notes](docs/translation.md) describe how passages, vocabulary and grammar reach the answer.
+Load a compatible JSON dictionary through **Dictionaries and sources** for the current browser tab, or set `TANGUT_DICTIONARY` for a server-side dictionary. See the [source catalogue](public/data/SOURCES.md) for versions and licenses.
 
 ## Run Iwasea
 
-Requires **Node.js 22 or later**. No application dependencies to install.
+Requires **Node.js 22 or later**. Run:
 
 ```sh
 git clone https://github.com/ChouYuanjue/Iwasea.git
@@ -92,7 +82,7 @@ cd Iwasea
 npm start
 ```
 
-Open **http://127.0.0.1:3000**. For model-backed translation, set `TANGUT_LLM_BASE_URL`, `TANGUT_LLM_MODEL` and, for authenticated endpoints, `TANGUT_LLM_API_KEY` **on the server**. The interface accepts an OpenAI-compatible endpoint; the browser never needs the key. See the [deployment guide](docs/deploy.md) for a generic endpoint example and public hosting.
+Open **http://127.0.0.1:3000**. To enable model-backed translation, set `TANGUT_LLM_BASE_URL`, `TANGUT_LLM_MODEL` and the optional `TANGUT_LLM_API_KEY` on the server. See the [deployment guide](docs/deploy.md) for OpenAI-compatible endpoint configuration and public hosting.
 
 ### Use the HTTP interface
 
@@ -102,10 +92,10 @@ curl -s http://127.0.0.1:3000/api/translate \
   -d '{"direction":"en-txg","text":"The mother does not ride the horse.","generate":false}'
 ```
 
-Read `translation` for a local result, or `draft` for a model-assisted result. With `generate: false`, the request uses only local resources; use `true` to let the configured model contribute when needed. `GET /api/status` reports the loaded resources and model availability. Run the test suite with `npm test`.
+`generate: false` returns a local `translation`; `generate: true` enables a model-assisted `draft` when needed. `GET /api/status` lists the loaded resources and model availability. Run `npm test` to check the installation.
 
 ## The name
 
-*Sea of Characters* is the title of a Tangut dictionary. Its two signs, **writing** and **sea**, appear in Iwasea's masthead.
+The masthead pairs **writing** and **sea**, the two characters in the title of the Tangut dictionary *Sea of Characters*.
 
 [Code license](LICENSE) · [Source catalogue and data licenses](public/data/SOURCES.md)
