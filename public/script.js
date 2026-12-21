@@ -20,7 +20,13 @@ async function run(){const text=input.value,direction=dir.value,seq=++serial;let
  if(!backend){out.textContent='This text needs the full translation service. Start the local server with a model to translate it.';return;}
  status.textContent=model?'Translating the complete passage…':'Checking the server’s dictionary…';
  try{const response=await fetch(new URL('api/translate',document.baseURI),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,direction,generate:true})});const j=await response.json();if(seq!==serial||text!==input.value||direction!==dir.value)return;if(!response.ok&&response.status!==429)throw Error(j.error||'Request failed');
- if(j.draft){show({...j,translation:j.draft});$('kind').textContent=' · Model-assisted translation';status.textContent='';}
+ if(j.draft){show({...j,translation:j.draft});$('kind').textContent=' · Model-assisted translation';
+ const notes=[];
+ if(j.direction.endsWith('-txg')){
+  if(j.draft.includes('「'))notes.push('「 」 marks a newly composed description.');
+  if(j.draft.includes('〈'))notes.push('〈 〉 marks an approximate sound rendering of a name.');
+ }
+ status.textContent=notes.join(' ');}
  else if(j.translation)show(j);
  else{out.textContent=({'not-configured':'No sentence model is connected to this installation.','auth-required':'Sign in to use the model for this sentence.','provider-auth':'The model service rejected its credentials. Ask the site operator to reconnect it.','provider-model':'The configured model is not available.','provider-quota':'The model service has reached its usage limit. Try again later.','provider-timeout':'The model took too long. Try a shorter passage.','provider-output':'The model did not return a readable sentence.','provider-unavailable':'The model service is temporarily unavailable.','rate-limit':'Too many AI translations in a short time. Try again in '+(response.headers.get('Retry-After')||'60')+' seconds. Dictionary and source lookups still work.','public-client-unverified':'Use the public HTTPS site for AI translations.','provider-error':'The model service could not finish this translation.'})[j.draftStatus]||'The full translation service is unavailable.';status.textContent='';}
  }catch(e){if(seq===serial){out.textContent='The translation service is unavailable.';status.textContent=e.message;}}}
