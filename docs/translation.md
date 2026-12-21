@@ -9,7 +9,7 @@ For speech verbs the listener has a different role. In **𗢳𗗚𗵃𘟙𗗙�
 For number phrases the current composer uses the unclassified number–noun construction, not a universal prescription for classifiers. Tangut also has other noun/number/classifier orders (Guillaume Jacques, [Tangut Language, examples 8–10](https://www.academia.edu/35181362/Tangut_Language_Encyclopedia_of_Chinese_Language_and_Linguistics)). The renderer makes a semantic rather than a philological draft: e.g. an English do/did negation can lose its tense distinction on a round trip.
 
 ## What the model test actually showed
-The procedure used a local Ollama instance, Qwen2.5 1.5B, zero temperature, the bundled data and an optionally supplied legacy Doge dictionary. To run the same inputs use `scripts/model-smoke.mjs` and `scripts/check-service.mjs`. No reported score is borrowed from another system.
+The procedure used a local Ollama instance, Qwen2.5 1.5B, zero temperature, the bundled data and a user-supplied supplementary dictionary. To run the same inputs use `scripts/model-smoke.mjs` and `scripts/check-service.mjs`. No reported score is borrowed from another system.
 
 - Without grounding the model transliterated or repeated the input. For the Sea Dragon King introducing line, one direct Chinese output was “返爾汝譜”; a first retrieval draft said only “The Buddha said”. The explicit speaker and listener construction now preserves both.
 - “Two birds did not hear the wind” and “两只鸟没有听见风声” previously returned no usable candidate through the HTTP endpoint. With the general count-and-predicate construction, their outputs are **𗍫𘎃𗍄𗅋𗔘。** and **𗍫𘎃𗍄𗙏𗅋𗔘。**; the second retains the explicit *sound*. These examples helped develop the mechanism and are not blind accuracy measurements.
