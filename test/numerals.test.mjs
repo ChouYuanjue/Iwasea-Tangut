@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {numeral} from '../public/numerals.mjs';
+test('ordinary numerals drop zero and unit one in Tangut: distinct from Hanzi-by-Hanzi',()=>{for(const [zh,txg,n] of [['十一','𗰗𘈩',11],['一百零一','𘊝𘈩',101],['一百五十一','𘊝𗏁𗰗𘈩',151],['两千三百六十二','𗍫𗡞𘕕𘊝𗤁𗰗𗍫',2362]]){assert.equal(numeral(zh,1).txg,txg);assert.equal(numeral(txg,0).number,n);}});
+test('all 9999 values round-trip; decimals, 0 and dates do not become cardinals',()=>{for(let n=1;n<10000;n++){let r=numeral(String(n),1);assert.equal(numeral(r.txg,0).number,n);assert.equal(numeral(r.zh,1).number,n);}for(const t of ['0','0.1','十月','二月','10000','01','二〇二五年'])assert.equal(numeral(t,1),null);});

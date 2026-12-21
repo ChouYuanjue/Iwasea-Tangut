@@ -1,9 +1,10 @@
+import {numeral,numeralSource} from './numerals.mjs';
 // Shared browser / Node translation core. All indexing and private dictionaries stay local.
 export const directions=['txg-zh','zh-txg'];
 const tangut=/^[\u{17000}-\u{187ff}\u{18d00}-\u{18d7f}]+$/u;
 const decoration=/^[\p{P}\p{Z}\s]$/u;
 const wholeHan=/\p{Script=Han}/u;
-export const labels={passage:'文献对句',lexeme:'词典译项',segments:'分词参考',none:'尚无对应译项'};
+export const labels={numeral:'数词',passage:'文献对句',lexeme:'词典译项',segments:'分词参考',none:'尚无对应译项'};
 const cleanSense=s=>String(s??'').trim();
 const zhKeys=s=>[s,...s.split(/[，,；;、／/]/u),s.replace(/[（(][^（）()]+[）)]/gu,'')].map(cleanSense).filter(x=>x&&x.length<=28&&wholeHan.test(x));
 function triePut(root,k,v){let t=root;for(const c of k){if(!t.has(c))t.set(c,new Map());t=t.get(c);}if(!t.has(null))t.set(null,[]);t.get(null).push(v);}
@@ -32,6 +33,7 @@ export function createTranslator({passages,lexicon,fold={},extra=[],readings={}}
     if(direction==='auto')direction=/[\u{17000}-\u{187ff}\u{18d00}-\u{18d7f}]/u.test(text)?'txg-zh':'zh-txg';
     if(!directions.includes(direction))throw Error('请选择正确的翻译方向。');
     const d=directions.indexOf(direction),k=key(text);
+    const number=numeral(text,d);if(number && (number.number>9 || /^[0-9]+$/.test(text.trim())))return {direction,kind:'numeral',translation:d?number.txg:number.zh,number:number.number,source:numeralSource,alternatives:[],segments:[],unknown:[],passages:[]};
     if(!k||!(d?wholeHan.test(k):[...k].some(c=>tangut.test(c))))throw Error(d?'请输入中文；西夏文请切换方向。':'请输入西夏文字；中文请切换方向，私用区旧编码请先转 Unicode。');
     const hit=exact[d].get(k)??[],alias=(!hit.length&&d)?(aliases.get(k)??[]):[];
     if(hit.length||alias.length){const refs=hit.length?hit:alias,opts=[...new Set(refs.map(p=>d?p.txg:p.zh))];return {direction,kind:'passage',match:hit.length?'source':'modern-paraphrase',translation:opts[0],alternatives:opts.slice(1),passages:refs.map(view),segments:[],unknown:[]};}
