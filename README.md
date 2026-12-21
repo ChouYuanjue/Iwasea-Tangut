@@ -1,7 +1,7 @@
 # Iwasea · 𘝞𗗚
 **A translation desk for reading and writing Tangut with Chinese and English.** Paste an inscription, read a line of the sutras, or start with a modern sentence and compose in Tangut. The translation appears first; the words and source passages that informed it are one scroll away.
 
-**Tangut ⇄ 中文 · Tangut ⇄ English** · [Start here](#run-it) · [How translation works](docs/translation.md) · [Sources & licenses](public/data/SOURCES.md)
+**Tangut ⇄ 中文 · Tangut ⇄ English** · [Start here](#run-it) · [Deploy a model-backed preview](docs/deploy.md) · [How translation works](docs/translation.md) · [Sources & licenses](public/data/SOURCES.md)
 
 | Try this | One result |
 | :--- | :--- |
@@ -21,7 +21,7 @@ npm start
 
 Open **http://127.0.0.1:3000**. This runs the offline reading and composition layer: 503 Tangut–Chinese aligned passages, 58 editorial English readings, two searchable dictionaries, numbers and small productive constructions. Noto Serif Tangut ships with the app so the same characters render on a phone or on a desktop without a Tangut font installed.
 
-For unrestricted sentences, connect a model to the same server. For example, given an already-running OpenAI-compatible local model endpoint:
+For unrestricted sentences, connect a model to the same server. Iwasea works with one OpenAI-compatible API endpoint. Set the gateway base URL, key and model on the server, or use an existing model endpoint. See the [deployment example](docs/deploy.md) for our DeepSeek Flash configuration. For a local endpoint:
 
 ```sh
 TANGUT_LLM_BASE_URL=http://127.0.0.1:11434/v1 \
