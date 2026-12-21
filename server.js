@@ -26,7 +26,8 @@ async function bootstrap(opts={}){
  const proof=gate(publicModel?null:password);
  const {clientIp,ipRateLimit}=await import('./lib/ip-rate-limit.mjs');
  const retryAfter=ipRateLimit(opts.clock);
- const engine=await loadTranslator(opts.extraPath??env.TANGUT_DICTIONARY);
+ const engine=await loadTranslator(opts.extraPath??env.TANGUT_DICTIONARY,env.IWASEA_CHARACTER_REFERENCE);
+ const {groundedDraft}=await import('./lib/grounded-draft.mjs');
  const app=createServer(async(req,res)=>{
   function json(status,data,headers={}){
    res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(data));
@@ -72,7 +73,8 @@ async function bootstrap(opts={}){
     res.once('close',onClose);
     try{
      const signal=AbortSignal.any([AbortSignal.timeout(85000),abort.signal]);
-     const draft=await composeText(body.text,result.direction,engine,providerChat(config,opts.fetcher,{signal}));
+     const chat=providerChat(config,opts.fetcher,{signal});
+     const draft=engine.stats.characterReferenceRows?await groundedDraft(body.text,result.direction,engine,chat,composeText):await composeText(body.text,result.direction,engine,chat);
      if(!res.destroyed)return json(200,{...result,draftStatus:'generated',draft:draft.translation,draftCalls:draft.calls});
     }catch(e){if(!res.destroyed)return json(200,{...result,draftStatus:e instanceof ProviderError?e.code:'provider-output'});}
     finally{res.off('close',onClose);}

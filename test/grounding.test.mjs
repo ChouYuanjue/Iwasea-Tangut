@@ -1,0 +1,18 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {buildSenseIndex} from '../lib/character-grounding.mjs';import {groundedDraft} from '../lib/grounded-draft.mjs';
+const entry=(f,en,cn)=>({Character:f,Meaning:en,'Unicode Hex Value':f.codePointAt(0).toString(16),'Li Fanwen Number':'1','Chinese Character':cn});
+const dict=[entry('𘜁','elder sister'),entry('𘈎','younger brother'),entry('𘓯','give, grant','予'),entry('𗖎','close, shut'),entry('𗉧','door'),entry('𗼮','rain'),entry('𗂥','before')];
+const senses=buildSenseIndex({dictionary:dict}),blank=()=>({segments:[],passages:[],unknown:[],translation:''}),engine={senses,analyze:blank};
+const legacy=()=>{throw Error('unexpected legacy fallback')};
+test('exact gloss before incidental overlap, Mandarin/English share one form, accepts genuine IDs only',()=>{assert.equal(senses.find(['elder sister'])[0].form,'𘜁');assert.equal(senses.find(['予'])[0].form,'𘓯');assert.deepEqual(senses.find(['train']),[]);assert.equal(buildSenseIndex({dictionary:[{...dict[0],'Unicode Hex Value':'17000'}]}).size,0);});
+test('an incomplete model selection cannot erase a family member or a second clause',async()=>{
+ let plan={clauses:[{units:[{term:'elder sister'},{term:'younger brother'},{term:'give'}],end:'；'},{units:[{term:'door'},{term:'close'}],end:'。'}]};
+ let replies=[plan,{choices:[{slot:2,ids:[0]},{slot:1,ids:[99]},{slot:4,ids:[0]}]}];
+ const r=await groundedDraft('Sister gave something; then she shut a door.','en-txg',engine,async()=>JSON.stringify(replies.shift()),legacy);
+ assert.equal(r.translation,'𘜁𘈎𘓯；𗉧𗖎。');
+});
+test('a reverse request consumes only the supplied script and independent evidence',async()=>{
+ let messages;const r=await groundedDraft('𗉧𗖎。','txg-en',engine,async m=>{messages=m;return '{"translation":"Close the door."}';},legacy);
+ assert.equal(r.translation,'Close the door.');const p=JSON.parse(messages[1].content);
+ assert.equal(p.source,'𗉧𗖎。');assert.deepEqual(p.senses[0][1],['door']);assert.equal(p.original,undefined);assert.equal(p.history,undefined);
+});
