@@ -1,0 +1,315 @@
+{
+  "dev": [
+    {
+      "id": "tatoeba-zh-13190498",
+      "source": "https://tatoeba.org/en/sentences/show/13190498",
+      "group": "phone",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-5911699",
+      "source": "https://tatoeba.org/en/sentences/show/5911699",
+      "group": "computing",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-1423382",
+      "source": "https://tatoeba.org/en/sentences/show/1423382",
+      "group": "transport",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-3534637",
+      "source": "https://tatoeba.org/en/sentences/show/3534637",
+      "group": "equipment",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-338971",
+      "source": "https://tatoeba.org/en/sentences/show/338971",
+      "group": "general",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-343298",
+      "source": "https://tatoeba.org/en/sentences/show/343298",
+      "group": "general",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-en-3723040",
+      "source": "https://tatoeba.org/en/sentences/show/3723040",
+      "group": "phone",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-2540788",
+      "source": "https://tatoeba.org/en/sentences/show/2540788",
+      "group": "computing",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-3264753",
+      "source": "https://tatoeba.org/en/sentences/show/3264753",
+      "group": "transport",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-269374",
+      "source": "https://tatoeba.org/en/sentences/show/269374",
+      "group": "equipment",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-8515437",
+      "source": "https://tatoeba.org/en/sentences/show/8515437",
+      "group": "general",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-6265582",
+      "source": "https://tatoeba.org/en/sentences/show/6265582",
+      "group": "general",
+      "language": "en"
+    },
+    {
+      "id": "gold-043",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "zh"
+    },
+    {
+      "id": "gold-031",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "en"
+    },
+    {
+      "id": "king-06",
+      "source": "https://www.babelstone.co.uk/Tangut/DragonKing.html",
+      "group": "historical-sutra",
+      "language": "zh"
+    }
+  ],
+  "test": [
+    {
+      "id": "tatoeba-zh-8932587",
+      "source": "https://tatoeba.org/en/sentences/show/8932587",
+      "group": "phone",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-8932589",
+      "source": "https://tatoeba.org/en/sentences/show/8932589",
+      "group": "phone",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-10535640",
+      "source": "https://tatoeba.org/en/sentences/show/10535640",
+      "group": "computing",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-9057853",
+      "source": "https://tatoeba.org/en/sentences/show/9057853",
+      "group": "computing",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-2338711",
+      "source": "https://tatoeba.org/en/sentences/show/2338711",
+      "group": "transport",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-876717",
+      "source": "https://tatoeba.org/en/sentences/show/876717",
+      "group": "transport",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-13108804",
+      "source": "https://tatoeba.org/en/sentences/show/13108804",
+      "group": "equipment",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-403446",
+      "source": "https://tatoeba.org/en/sentences/show/403446",
+      "group": "equipment",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-1944791",
+      "source": "https://tatoeba.org/en/sentences/show/1944791",
+      "group": "general",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-13882487",
+      "source": "https://tatoeba.org/en/sentences/show/13882487",
+      "group": "general",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-429165",
+      "source": "https://tatoeba.org/en/sentences/show/429165",
+      "group": "general",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-zh-616560",
+      "source": "https://tatoeba.org/en/sentences/show/616560",
+      "group": "general",
+      "language": "zh"
+    },
+    {
+      "id": "tatoeba-en-6090341",
+      "source": "https://tatoeba.org/en/sentences/show/6090341",
+      "group": "phone",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-12296511",
+      "source": "https://tatoeba.org/en/sentences/show/12296511",
+      "group": "phone",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-6836369",
+      "source": "https://tatoeba.org/en/sentences/show/6836369",
+      "group": "computing",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-10066830",
+      "source": "https://tatoeba.org/en/sentences/show/10066830",
+      "group": "computing",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-264480",
+      "source": "https://tatoeba.org/en/sentences/show/264480",
+      "group": "transport",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-6786063",
+      "source": "https://tatoeba.org/en/sentences/show/6786063",
+      "group": "transport",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-8904867",
+      "source": "https://tatoeba.org/en/sentences/show/8904867",
+      "group": "equipment",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-1877538",
+      "source": "https://tatoeba.org/en/sentences/show/1877538",
+      "group": "equipment",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-10071679",
+      "source": "https://tatoeba.org/en/sentences/show/10071679",
+      "group": "general",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-2821092",
+      "source": "https://tatoeba.org/en/sentences/show/2821092",
+      "group": "general",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-6424918",
+      "source": "https://tatoeba.org/en/sentences/show/6424918",
+      "group": "general",
+      "language": "en"
+    },
+    {
+      "id": "tatoeba-en-12569376",
+      "source": "https://tatoeba.org/en/sentences/show/12569376",
+      "group": "general",
+      "language": "en"
+    },
+    {
+      "id": "gold-051",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "zh"
+    },
+    {
+      "id": "gold-021",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "en"
+    },
+    {
+      "id": "gold-005",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "zh"
+    },
+    {
+      "id": "gold-015",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "en"
+    },
+    {
+      "id": "gold-040",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "zh"
+    },
+    {
+      "id": "gold-009",
+      "source": "https://www.babelstone.co.uk/Tangut/Golden-Guide.html",
+      "group": "historical-verse",
+      "language": "en"
+    },
+    {
+      "id": "king-03",
+      "source": "https://www.babelstone.co.uk/Tangut/DragonKing.html",
+      "group": "historical-sutra",
+      "language": "zh"
+    },
+    {
+      "id": "king-18",
+      "source": "https://www.babelstone.co.uk/Tangut/DragonKing.html",
+      "group": "historical-sutra",
+      "language": "zh"
+    },
+    {
+      "id": "king-08",
+      "source": "https://www.babelstone.co.uk/Tangut/DragonKing.html",
+      "group": "historical-sutra",
+      "language": "zh"
+    }
+  ],
+  "seed": "iwasea-public-blind-v1",
+  "poolSizes": [
+    75,
+    187,
+    439,
+    364,
+    59844,
+    4540,
+    3510,
+    8465,
+    2275,
+    1568861,
+    52,
+    15
+  ],
+  "inputs": {
+    "en.bz2": "3de4dfae557e97f78f579501f465af0623981aa51bcc56254277196c7258c347",
+    "zh.bz2": "15b0a9cd4ca288c87954b2fa1e0e16fb04cf46cb58964203384140e6307bcf3a",
+    "golden.html": "6f37e88cda14b8f73a609dd83ed83af4452b0811fed3ba572a308e516a1c6966",
+    "king.html": "ff8da3fec8278d0f656d6097d016789c7694681384939cf2dd487cc8d933c6d1"
+  }
+}
