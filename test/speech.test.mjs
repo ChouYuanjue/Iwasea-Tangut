@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {construction} from '../public/constructions.mjs';
+test('reported speech keeps the recipient in all four directions',()=>{for(const [s,d,w] of [
+ ['佛对海龙王说：','zh-txg','𗢳𗗚𗵃𘟙𗗙𘒣：'],['The Buddha speaks to the dragon king of the sea:','en-txg','𗢳𗗚𗵃𘟙𗗙𘒣：'],['𗢳𗗚𗵃𘟙𗗙𘘥：','txg-zh','佛对海龙王说：'],['𗢳𗗚𗵃𘟙𗗙𘘥：','txg-en','The Buddha speaks to the dragon king of the sea:']])assert.equal(construction(s,d).translation,w);});
+test('speakers, listeners and polarity can change independently',()=>{const r=construction('The mother does not speak to the teacher.','en-txg');assert.equal(r.translation,'𗴺𘘚𗗙𗅋𘒣。');assert.equal(construction(r.translation,'txg-zh').translation,'母亲对老师不说话。');assert.equal(construction('The mother replies to the teacher and the horse.','en-txg'),null);});

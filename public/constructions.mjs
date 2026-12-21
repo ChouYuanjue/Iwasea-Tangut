@@ -1,3 +1,4 @@
+import {speech} from './speech.mjs';
 // Small, productive third-person present clause grammar, not a phrase translation table.
 // Examples are generated, never labelled as attested sentences. See docs/translation.md.
 const nouns=[
@@ -7,7 +8,7 @@ const cut=s=>s.trim().replace(/[。.!！]$/u,'').trim(), det=s=>s.replace(/^(the
 const noun=(s,lang)=>nouns.find(n=>lang==='en'?n[2].toLowerCase()===det(s.toLowerCase().trim()):lang==='zh'?[n[1],...n.slice(3)].includes(s.trim()):n[0]===s);
 const phrase=(s,lang)=>lang==='en'?(s[2]==='Buddha'?'the Buddha':'the '+s[2]):lang==='zh'?s[1]:s[0];
 const grammar='Third-person clause; plain S–(O)–V order and preverbal negation.';
-export function construction(text,direction,fold={}){const [from,to]=direction.split('-'),surface=cut(text);if(!surface||/[，、。；：！？;:?!\n]/.test(surface))return null;
+export function construction(text,direction,fold={}){const quote=speech(text,direction,nouns,fold);if(quote)return quote;const [from,to]=direction.split('-'),surface=cut(text);if(!surface||/[，、。；：！？;:?!\n]/.test(surface))return null;
  let subject,object,v,neg=false;const s=from==='zh'?[...surface].map(c=>fold[c]??c).join(''):surface;
  if(from==='txg'){
   for(const verb of verbs){if(!s.endsWith(verb[0]))continue;let args=s.slice(0,-verb[0].length);if(args.endsWith('𗅋')){neg=true;args=args.slice(0,-2);}if(verb[4]){for(const a of nouns){if(!args.startsWith(a[0]))continue;const b=noun(args.slice(a[0].length),'txg');if(b){[subject,object,v]=[a,b,verb];break;}}}else{subject=noun(args,'txg');if(subject)v=verb;}if(v)break;}
