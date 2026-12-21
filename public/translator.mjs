@@ -1,3 +1,4 @@
+import {construction} from './constructions.mjs';
 import {createEnglish} from './english.mjs';
 import {numeral,numeralSource} from './numerals.mjs';
 // Shared browser / Node translation core. All indexing and private dictionaries stay local.
@@ -34,12 +35,13 @@ export function createTranslator({passages,lexicon,fold={},extra=[],readings={},
     if([...text].length>2000)throw Error('每次最多输入 2,000 个字符。');
     if(direction==='auto')direction=/[\u{17000}-\u{187ff}\u{18d00}-\u{18d7f}]/u.test(text)?'txg-zh':'zh-txg';
     if(!directions.includes(direction))throw Error('请选择正确的翻译方向。');
-    if(direction==='txg-en'||direction==='en-txg')return en.analyze(text,direction);
+    if(direction==='txg-en'||direction==='en-txg'){const res=en.analyze(text,direction);return res.kind==='passage'?res:(construction(text,direction,fold)??res);}
     const d=directions.indexOf(direction),k=key(text);
     const number=numeral(text,d);if(number && (number.number>9 || /^[0-9]+$/.test(text.trim())))return {direction,kind:'numeral',translation:d?number.txg:number.zh,number:number.number,source:numeralSource,alternatives:[],segments:[],unknown:[],passages:[]};
     if(!k||!(d?wholeHan.test(k):[...k].some(c=>tangut.test(c))))throw Error(d?'请输入中文；西夏文请切换方向。':'请输入西夏文字；中文请切换方向，私用区旧编码请先转 Unicode。');
     const hit=exact[d].get(k)??[],alias=(!hit.length&&d)?(aliases.get(k)??[]):[];
     if(hit.length||alias.length){const refs=hit.length?hit:alias,opts=[...new Set(refs.map(p=>d?p.txg:p.zh))];return {direction,kind:'passage',match:hit.length?'source':'modern-paraphrase',translation:opts[0],alternatives:opts.slice(1),passages:refs.map(view),segments:[],unknown:[]};}
+    const composed=construction(text,direction,fold);if(composed)return composed;
     // DP: prefer maximum character coverage, then multi-character entries; don't guess across punctuation.
     const a=[...text.trim().normalize('NFC')].filter(c=>!/[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u.test(c));
     const n=a.length,best=new Array(n+1);best[n]={score:0};
