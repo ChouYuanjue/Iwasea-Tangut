@@ -12,18 +12,20 @@ Use the host's secret manager or copy `.env.example` to the ignored `.env` on th
 | `TANGUT_LLM_MODEL` | Exact model ID returned by this gateway, not a UI display label. |
 | `TANGUT_LLM_API_KEY` | Bearer credential for that gateway; omit only for a service that does not require authorization. |
 
-By default, a preview password gates the site. With `IWASEA_PUBLIC_READING=1`, offline reading is public and a model-backed sentence requires that password unless you explicitly enable anonymous model use.\n\nKeys belong in environment secrets, never in browser code, command-line arguments, Git or chat. On Unix, use owner-only permissions for a secret file (`chmod 600 .env`). Choose an independent login password with at least 16 characters for `IWASEA_PREVIEW_PASSWORD`; the preview username is `iwasea`. Do not reuse the gateway key here.
+By default, a preview password gates the site. With `IWASEA_PUBLIC_READING=1`, offline reading is public and a model-backed sentence requires that password unless you explicitly enable anonymous model use.
 
-**Example server configuration.** Replace the placeholder URL and model ID with values from your gateway.
+Keys belong in environment secrets, never in browser code, command-line arguments, Git or chat. On Unix, use owner-only permissions for a secret file (`chmod 600 .env`). Choose an independent login password with at least 16 characters for `IWASEA_PREVIEW_PASSWORD`; the preview username is `iwasea`. Do not reuse the gateway key here.
+
+For example, use an OpenAI-compatible gateway you operate or have access to:
 
 ```dotenv
-TANGUT_LLM_BASE_URL=https://gateway.example/v1
+TANGUT_LLM_BASE_URL=https://your-gateway.example/v1
 TANGUT_LLM_MODEL=your-model-id
 TANGUT_LLM_API_KEY=
 IWASEA_PREVIEW_PASSWORD=
 ```
 
-Add credentials only in the server environment. A preview password is only for private deployments.
+Replace the example URL and model ID with the values from your gateway. Set the credential and preview password on the host.
 
 For gateways that support a model catalogue, verify the key and model ID without sending a translation:
 
