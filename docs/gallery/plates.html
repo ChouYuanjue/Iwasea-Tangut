@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Iwasea · specimen sheets</title>
+<style>
+@font-face{font-family:TX;src:url('/fonts/tangut.woff2') format('woff2');font-weight:400}
+*{box-sizing:border-box}body{margin:0;background:#fcfaf3;color:#233b32;font-family:Georgia,'Times New Roman',serif} :root{--ink:#183f37;--green:#235448;--paper:#f8f2df;--red:#b44128;--gold:#dbbd7e;--line:#c8bea2}
+.sheet{position:relative;width:960px;overflow:hidden;isolation:isolate;background:var(--paper)}
+.tx{font-family:TX;font-weight:400}.en{font-family:Georgia,serif}.sans{font-family:'Segoe UI',Arial,sans-serif}.cap{font:600 11px 'Segoe UI',Arial,sans-serif;letter-spacing:.18em;text-transform:uppercase}.mono{font:14px Consolas,monospace}
+.hero{height:358px;background:var(--ink);color:#fcf4dc}
+.hero .type{position:absolute;inset:0 395px 0 0;padding:40px 0 0 47px;z-index:2}
+.hero .series{color:#e0c58b;font-size:12px}
+.hero h1{font:110px/1 Georgia,serif;letter-spacing:-.085em;margin:29px 0 12px -5px}
+.hero .deck{font:italic 27px Georgia,serif;letter-spacing:-.025em;margin:0}
+.hero .lang{position:absolute;bottom:38px;left:48px;font:13px 'Segoe UI',Arial,sans-serif;letter-spacing:.065em;color:#e2e6d9}
+.hero .wood{position:absolute;top:0;right:0;width:378px;height:100%;background:#e6d5ad;color:#153a33;border-left:8px solid #b44c32;padding:28px 32px 25px 35px}
+.hero .wood::before{content:"";position:absolute;inset:11px 14px 11px 13px;border:1px solid #716f57}
+.hero .wood::after{content:"";position:absolute;inset:15px 18px 15px 17px;border:1px solid #958b70}
+.hero .wood .plate{display:flex;align-items:center;justify-content:center;position:absolute;left:32px;right:31px;top:83px;height:156px;border-block:1px solid #8b8061}
+.hero .wood .plate::after{position:absolute;inset:0 50% 0 auto;width:1px;background:#968664;content:""}
+.hero .wood .tx{display:block;font-size:120px;line-height:1.25;width:50%;text-align:center;z-index:1}
+.hero .wood .code{display:flex;justify-content:space-around;position:absolute;left:34px;right:34px;top:254px;color:#635b47;font:13px Consolas,monospace}
+.hero .wood .caption{position:absolute;left:0;bottom:33px;width:100%;text-align:center;font:italic 19px Georgia,serif}
+.hero .wood .cap{margin:7px 0 0;text-align:center;color:#5d593f}
+.plate{border:0}
+.parallel{height:274px;border-block:3px solid var(--ink);display:grid;grid-template-columns:49% 51%}
+.parallel .source{padding:28px 23px 18px 35px;border-right:1px solid var(--line)}
+.parallel .answers{padding:27px 33px}
+.parallel .txline{font:72px/1.35 TX,'Microsoft YaHei',serif;letter-spacing:.055em;margin:11px 0 7px;white-space:nowrap;color:var(--ink)}
+.parallel .reference{font:italic 16px/1.4 Georgia,serif;color:#666450}
+.parallel .han{font:39px/1.2 'SimSun','Microsoft YaHei',serif;margin:6px 0 15px}
+.parallel .english{font:italic 34px/1.2 Georgia,serif;margin:7px 0}
+.parallel .rule{border-top:1px solid var(--line);padding-top:15px}
+.parallel .cap,.clause .cap{color:#77583d}
+.clause{height:265px;color:#e8eddf;background:var(--ink);padding:24px 32px}
+.clause .cap{color:#e5c98f}
+.clause .lead{font:italic 28px Georgia,serif;margin:6px 0 15px;color:#faf4db}
+.slots{display:flex;border-block:1px solid #667b67}
+.slot{flex:1;text-align:center;padding:10px 10px 13px;border-left:1px solid #667b67}
+.slot:first-child{border-left:0}.slot b{display:block;font:59px/1.28 TX;}.slot .gloss{font:19px/1.3 Georgia,serif;color:#f3eddc}.slot small{display:block;color:#acc4ac;font:600 10px/1.5 'Segoe UI',sans-serif;letter-spacing:.12em;text-transform:uppercase}.slot.neg{background:#345347}.slot.neg b,.slot.neg small{color:#f2cc81}
+</style></head><body>
+<section class="sheet hero" id="masthead">
+<div class="type"><div class="cap series">Tangut translation desk</div><h1>Iwasea</h1><p class="deck">Read Tangut. Write back.</p><div class="lang">Chinese &nbsp; ⇄ &nbsp; Tangut &nbsp; ⇄ &nbsp; English</div></div>
+<div class="wood"><div class="cap">Sea of characters</div><div class="plate"><span class="tx">𘝞</span><span class="tx">𗗚</span></div><div class="code"><span>U+1875E</span><span>U+175DA</span></div><div class="caption">writing &nbsp;·&nbsp; sea</div></div>
+</section>
+<section class="sheet parallel" id="historical">
+<div class="source"><div class="cap">A line from the Avataṃsaka Sūtra</div><p class="txline" id="source-text"></p><div class="reference">Tangut text · volume 77<br><span class="mono" id="ref-id"></span></div></div>
+<div class="answers"><div class="cap">Paired Classical Chinese</div><p class="han" id="chinese-text"></p><div class="cap rule">English working reading</div><p class="english" id="english-text"></p></div>
+</section>
+<section class="sheet clause" id="construction"><div class="cap">Writing a new sentence</div><div class="lead">The mother does not ride the horse.</div><div class="slots" id="slots"></div></section>
+<script type="module">
+const read=async n=>await (await fetch('/data/'+n+'.json')).json();
+const [p,e]=await Promise.all([read('passages'),read('english-readings')]);let example=p.find(x=>x.id==='avatamsaka_sutra_0034');document.querySelector('#source-text').textContent=example.txg;document.querySelector('#ref-id').textContent=example.id;document.querySelector('#english-text').textContent=e[example.id];document.querySelector('#chinese-text').textContent=example.zh;
+for (const [index,val] of [...'𘝞𗗚'].entries()) document.querySelectorAll('.code span')[index].textContent='U+'+val.codePointAt(0).toString(16).toUpperCase();
+const api=await fetch('/api/translate',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text:'The mother does not ride the horse.',direction:'en-txg',generate:false})});const packet=await api.json(),trans=packet.translation??packet.result?.translation;
+if(trans!=='𗴺𘆝𗅋𗍰。')throw Error('Missing or changed composition: '+JSON.stringify(packet));
+for (const [i,sign] of Array.from(trans.slice(0,-1)).entries()){let d=document.createElement('div');d.className='slot'+(i===2?' neg':'');const g=document.createElement('b');g.className='tx';g.textContent=sign;const n=document.createElement('span');n.className='gloss';n.textContent=['mother','horse','not','ride'][i];const role=document.createElement('small');role.textContent=['subject','object','negation','verb'][i];d.append(g,n,role);document.querySelector('#slots').append(d)}
+await document.fonts.ready;document.body.dataset.ready='yes';
+</script></body></html>
