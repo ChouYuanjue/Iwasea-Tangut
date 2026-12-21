@@ -1,54 +1,25 @@
-const express = require('express');
-const fetch = require('node-fetch');
-const { OpenAI } = require('openai');
-const bodyParser = require('body-parser');
-
-const app = express();
-const port = process.env.PORT || 3000;
-
-app.use(express.static('public'));
-app.use(bodyParser.json());
-
-const openai = new OpenAI({
-  apiKey: process.env.OPENAI_API_KEY,
-  baseURL: 'https://api.siliconflow.cn/v1'
-});
-
-// 抓取单个西夏文字符释义
-async function getCharDefinition(char) {
-  const url = 'http://www.ccamc.co/tangut.php?n4694=' + encodeURIComponent(char);
-  const resp = await fetch(url);
-  const text = await resp.text();
-  const regex = /2012版《简明夏汉字典》释义<\/font><\/font><\/b><\/p><p><font style="vertical-align: inherit;"><font style="vertical-align: inherit;">([\s\S]*?)<\/font><\/font><code>/;
-  const match = text.match(regex);
-  return match ? match[1].trim() : '';
+// Zero-dependency local server. The same translator also runs as a static website.
+const {createServer}=require('node:http'),{readFile}=require('node:fs/promises'),path=require('node:path');
+const {pathToFileURL}=require('node:url'); const root=path.join(__dirname,'public');
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8','.md':'text/plain; charset=utf-8','.txt':'text/plain; charset=utf-8','.woff2':'font/woff2','.svg':'image/svg+xml'};
+async function bootstrap(opts={}){const {loadTranslator}=await import('./lib/core.mjs'),{getDraft}=await import('./lib/draft.mjs');const engine=await loadTranslator(opts.extraPath);const config=opts.config??{url:process.env.TANGUT_LLM_BASE_URL,model:process.env.TANGUT_LLM_MODEL,key:process.env.TANGUT_LLM_API_KEY};const available=Boolean(config.url&&config.model);
+ if(available){const u=new URL(config.url);if(u.protocol!=='https:'&&!(u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname)))throw Error('Use HTTPS for non-local model endpoints.');}
+ let active=0;return createServer(async(req,res)=>{const json=(status,data)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff'});res.end(JSON.stringify(data));};
+ try{const u=new URL(req.url,'http://localhost');if(req.method==='GET'&&u.pathname==='/api/status')return json(200,{...engine.stats,modelAvailable:available});
+ if(req.method==='POST'&&u.pathname==='/api/translate'){
+  if(req.headers.origin&&new URL(req.headers.origin).host!==req.headers.host)return json(403,{error:'Cross-origin requests are not allowed.'});
+  if(!(req.headers['content-type']||'').startsWith('application/json'))return json(415,{error:'Expected application/json.'});
+  let total=0,chunks=[];for await(const c of req){total+=c.length;if(total>32768)return json(413,{error:'Input too large.'});chunks.push(c);}
+  let body,result;try{body=JSON.parse(Buffer.concat(chunks));result=engine.analyze(body.text,body.direction??'auto');}catch(e){return json(400,{error:e.message});}
+  if(body.generate!==true||['passage','lexeme','numeral'].includes(result.kind))return json(200,result);
+  if(!available)return json(200,{...result,draftStatus:'not-configured'});
+  if(active>=2)return json(200,{...result,draftStatus:'busy'});
+  active++; try{const draft=await getDraft(body.text,result,config,opts.fetcher);return json(200,{...result,draftStatus:draft?'generated':'insufficient-evidence',...(draft?{draft}:{} )});}catch{return json(200,{...result,draftStatus:'provider-error'});}finally{active--;}
+ }
+ if(req.method!=='GET'&&req.method!=='HEAD')return json(405,{error:'Method not allowed.'});
+ const file=path.resolve(root,'.'+decodeURIComponent(u.pathname==='/'?'/index.html':u.pathname));if(!file.startsWith(root+path.sep))return json(404,{error:'Not found.'});const mime=MIME[path.extname(file)];if(!mime)return json(404,{error:'Not found.'});let data;try{data=await readFile(file);}catch{return json(404,{error:'Not found.'});}
+ res.writeHead(200,{'Content-Type':mime,'X-Content-Type-Options':'nosniff'});res.end(req.method==='HEAD'?undefined:data);
+ }catch{return json(400,{error:'Invalid request.'});}});
 }
-
-// 翻译接口
-app.post('/api/translate', async (req, res) => {
-  try {
-    const { text } = req.body;
-    const defs = [];
-    for (const char of text) {
-      if (char.trim()) {
-        const def = await getCharDefinition(char);
-        defs.push(def);
-      }
-    }
-    const joined = defs.join('|');
-    const prompt = `根据以下逐字释义（用|隔开），选择最合适含义将其连成通顺句子(尽量少token)：${joined}`;
-    const response = await openai.chat.completions.create({
-      model: 'deepseek-ai/DeepSeek-V2.5',
-      messages: [{ role: 'user', content: prompt }],
-      temperature: 0.7,
-      max_tokens: 4096
-    });
-    const translation = response.choices[0].message.content;
-    res.json({ translation });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ error: '服务器错误，请稍后重试' });
-  }
-});
-
-app.listen(port, () => console.log(`Server listening on port ${port}`));
+module.exports={bootstrap};
+if(require.main===module)bootstrap().then(s=>{const p=Number(process.env.PORT||3000),host=process.env.HOST||'127.0.0.1';s.listen(p,host,()=>console.log('Translator: http://'+host+':'+p));}).catch(e=>{console.error(e.message);process.exitCode=1;});
