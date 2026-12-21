@@ -1,7 +1,7 @@
 # Iwasea · 𘝞𗗚
 **A translation desk for reading and writing Tangut with Chinese and English.** Paste an inscription, read a line of the sutras, or start with a modern sentence and compose in Tangut. The translation appears first; the words and source passages that informed it are one scroll away.
 
-**Tangut ⇄ 中文 · Tangut ⇄ English** · [Start here](#run-it) · [Deploy a model-backed preview](docs/deploy.md) · [How translation works](docs/translation.md) · [Sources & licenses](public/data/SOURCES.md)
+**[Open Iwasea](https://iwasea.runnelzhang.com/)** · **Tangut ⇄ 中文 · Tangut ⇄ English** · [Start here](#run-it) · [Deploy a model-backed preview](docs/deploy.md) · [How translation works](docs/translation.md) · [Sources & licenses](public/data/SOURCES.md)
 
 | Try this | One result |
 | :--- | :--- |
