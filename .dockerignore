@@ -1,0 +1,9 @@
+**
+!package.json
+!server.js
+!public/
+!public/**
+!lib/
+!lib/**
+!scripts/
+!scripts/check-provider.mjs
