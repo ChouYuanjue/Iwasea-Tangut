@@ -6,8 +6,8 @@ test('productive conditional/cause construction pairs never complete an orphaned
 });
 test('unrelated clause payloads can share a productive link; the reader only sees rendered material',async()=>{
  const rows={wind:'𗧓',rise:'𘜼',door:'𗉧',shut:'𗖎'};const e={analyze:()=>({translation:'',passages:[]}),senses:{find:([q])=>rows[q]?[{form:rows[q],en:[q],zh:[],match:{kind:'exact',rank:0}}]:[],reading:t=>[...t].map(f=>({form:f})),usage:()=>[]}};
- let seq=[{clauses:[{link:'none',units:[{term:'wind'},{term:'rise'}],end:'；'},{link:'consequence',units:[{term:'door'},{term:'shut'}],end:'。'}]},{choices:[]}];const never=()=>{throw Error('not a lexical substitution')};
- const r=await groundedDraft('Synthetic payload.','en-txg',e,async()=>JSON.stringify(seq.shift()),never,{audit:false});assert.equal(r.translation,'𗧓𘜼；𘌽𘔼𗉧𗖎。');
+ const attempt={clauses:[{link:'none',units:[{term:'wind'},{term:'rise'}],end:'；'},{link:'consequence',units:[{term:'door'},{term:'shut'}],end:'。'}]};let seq=[{clauses:[{units:[{term:'wind'},{term:'rise'},{term:'door'},{term:'shut'}],end:'。'}]},{choices:[]},{translation:'The wind rose and a door shut.'},{faithful:false,loss:'Causality was not conveyed'},attempt,{choices:[]},{translation:'The door closed because the wind rose.'},{better:'B'}];const never=()=>{throw Error('not a lexical substitution')};
+ const r=await groundedDraft('Synthetic payload because the wind rose.','en-txg',e,async()=>JSON.stringify(seq.shift()),never,{audit:true});assert.equal(r.translation,'𗧓𘜼；𘌽𘔼𗉧𗖎。');
  let seen;await groundedDraft(r.translation,'txg-en',e,async m=>{seen=JSON.parse(m[1].content);return '{"translation":"The wind rose, so the door was closed."}'},never);
  assert.equal(seen.constructionEvidence[0][0],'𘌽𘔼');assert.ok(!JSON.stringify(seen).includes('Synthetic payload'));
 });
