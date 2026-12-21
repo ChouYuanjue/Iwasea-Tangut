@@ -9,5 +9,6 @@ async function tr(text,direction){
  let r=eng.analyze(text,direction);if(r.translation)return r.translation;const chat=providerChat(cfg,fetch,{signal:AbortSignal.timeout(85000)});
  return (await (eng.stats.characterReferenceRows?groundedDraft(text,direction,eng,chat,composeText):composeText(text,direction,eng,chat))).translation;
 }
-const tests=(await readFile(process.argv[2]||0,'utf8')).trim().split(/\r?\n/).filter(Boolean).map(l=>JSON.parse(l));
+const raw=process.argv[2]?await readFile(process.argv[2],'utf8'):await (async()=>{let s='';process.stdin.setEncoding('utf8');for await(const t of process.stdin)s+=t;return s;})();
+const tests=raw.trim().split(/\r?\n/).filter(Boolean).map(l=>JSON.parse(l));
 for(const {text,direction} of tests){const start=performance.now();try{const forward=await tr(text,direction);const back=await tr(forward,direction.split('-').reverse().join('-'));console.log(JSON.stringify({text,direction,forward,back,seconds:+((performance.now()-start)/1000).toFixed(2)}));}catch(e){console.log(JSON.stringify({text,direction,error:e.code||e.message}));process.exitCode=1;}}

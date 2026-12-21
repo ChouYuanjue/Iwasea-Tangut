@@ -68,3 +68,5 @@ npm start
 ## 为什么把西夏文排成图
 
 题签上的两个字意为「文」与「海」，即西夏辞书《文海》。GitHub 页面以 Noto Serif Tangut 字体排出书影式图版，不依赖读者安装西夏文字体。实际翻译台则自带同一字体，原文与译文仍可选择、复制。[图版制作](docs/gallery/README.md) · [资料来源与许可](public/data/SOURCES.md) · [代码许可](LICENSE)
+
+[整句翻译如何检索字义、处理生词、独立回译](docs/sentence-translation.md)。

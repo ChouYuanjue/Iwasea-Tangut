@@ -80,3 +80,5 @@ Read the `translation` field for the output string. With `generate: false`, the 
 The masthead pairs the Tangut signs for **writing** and **sea**: *Sea of Characters*, the title of a Tangut dictionary. The characters on this page are typeset with **Noto Serif Tangut** and reproduced as images, so they remain visible even in a GitHub app without a Tangut font. On the live desk the same font is served with the page, while the characters themselves remain selectable Unicode text. [Copy the texts](docs/gallery/examples.txt) or [rebuild the plates](docs/gallery/README.md).
 
 [MIT-licensed code](LICENSE) · [Data attribution and licenses](public/data/SOURCES.md) · [Bundled typeface](public/fonts)
+
+[How the sentence model uses a character dictionary and handles unfamiliar concepts](docs/sentence-translation.md).
