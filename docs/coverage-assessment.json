@@ -1,0 +1,480 @@
+{
+  "baseline": "ab4c3121d2253a232645673af073acfb998bb466",
+  "experiment": "functional-descriptions-with-independent-reading",
+  "evaluator": "paired LLM assessment; candidate order alternated; selective human verification",
+  "meaning": [
+    0,
+    1,
+    2
+  ],
+  "entity": [
+    -1,
+    0,
+    1,
+    2
+  ],
+  "caseGrades": {
+    "gold-005": {
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "baseline": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "gold-009": {
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "baseline": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "gold-015": {
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "baseline": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "gold-021": {
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "baseline": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "gold-040": {
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "gold-051": {
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 2
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 2
+      }
+    },
+    "king-03": {
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "king-08": {
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "king-18": {
+      "baseline": {
+        "meaning": 2,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      },
+      "functional": {
+        "meaning": 2,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 1
+      }
+    },
+    "tatoeba-en-10066830": {
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 13
+      }
+    },
+    "tatoeba-en-10071679": {
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 13
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-en-12296511": {
+      "functional": {
+        "meaning": 1,
+        "entity": 1,
+        "hasOutput": true,
+        "calls": 14
+      },
+      "baseline": {
+        "meaning": 1,
+        "entity": 1,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-en-12569376": {
+      "baseline": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 12
+      }
+    },
+    "tatoeba-en-1877538": {
+      "baseline": {
+        "meaning": 1,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "functional": {
+        "meaning": 1,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 14
+      }
+    },
+    "tatoeba-en-264480": {
+      "baseline": {
+        "meaning": 2,
+        "entity": 2,
+        "hasOutput": true,
+        "calls": 5
+      },
+      "functional": {
+        "meaning": 1,
+        "entity": 1,
+        "hasOutput": true,
+        "calls": 13
+      }
+    },
+    "tatoeba-en-2821092": {
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 9
+      },
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 12
+      }
+    },
+    "tatoeba-en-6090341": {
+      "functional": {
+        "meaning": 0,
+        "entity": 2,
+        "hasOutput": true,
+        "calls": 14
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": 1,
+        "hasOutput": true,
+        "calls": 8
+      }
+    },
+    "tatoeba-en-6424918": {
+      "baseline": {
+        "meaning": 2,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 6
+      },
+      "functional": {
+        "meaning": 2,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 7
+      }
+    },
+    "tatoeba-en-6786063": {
+      "functional": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 14
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-en-6836369": {
+      "functional": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 14
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-en-8904867": {
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 8
+      }
+    },
+    "tatoeba-zh-10535640": {
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 14
+      }
+    },
+    "tatoeba-zh-13108804": {
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 13
+      }
+    },
+    "tatoeba-zh-13882487": {
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 13
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-zh-1944791": {
+      "functional": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 12
+      },
+      "baseline": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 10
+      }
+    },
+    "tatoeba-zh-2338711": {
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-zh-403446": {
+      "baseline": {
+        "meaning": 1,
+        "entity": 1,
+        "hasOutput": true,
+        "calls": 11
+      },
+      "functional": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 13
+      }
+    },
+    "tatoeba-zh-429165": {
+      "functional": {
+        "meaning": 2,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 5
+      },
+      "baseline": {
+        "meaning": 2,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 5
+      }
+    },
+    "tatoeba-zh-616560": {
+      "baseline": {
+        "meaning": 1,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 10
+      },
+      "functional": {
+        "meaning": 0,
+        "entity": -1,
+        "hasOutput": true,
+        "calls": 8
+      }
+    },
+    "tatoeba-zh-876717": {
+      "functional": {
+        "meaning": 1,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 14
+      },
+      "baseline": {
+        "meaning": 1,
+        "entity": 1,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-zh-8932587": {
+      "functional": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 14
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-zh-8932589": {
+      "functional": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 14
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 11
+      }
+    },
+    "tatoeba-zh-9057853": {
+      "functional": {
+        "meaning": 1,
+        "entity": 1,
+        "hasOutput": true,
+        "calls": 13
+      },
+      "baseline": {
+        "meaning": 0,
+        "entity": 0,
+        "hasOutput": true,
+        "calls": 11
+      }
+    }
+  }
+}
