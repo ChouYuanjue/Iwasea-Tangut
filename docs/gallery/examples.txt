@@ -15,3 +15,8 @@ Composed: 𗴺𘆝𗅋𗍰。
 Chinese → Tangut
 两只鸟没有听见风声
 Composed: 𗍫𘎃𗍄𗙏𗅋𗔘。
+
+Chinese → Tangut → Chinese (model-assisted, independent return trip)
+明天日出之前，我们在河边见面。
+Composed: 𗧣𗅛𗧊𗂥𗧦𗣊𗊧𗎘𗔫。
+Read from Tangut alone: 明天太阳升起之前，我们在河边相见。
