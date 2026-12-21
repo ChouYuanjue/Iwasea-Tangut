@@ -7,3 +7,5 @@
 !lib/**
 !scripts/
 !scripts/check-provider.mjs
+.resources/
+.git-quality-data/
