@@ -1,52 +1,82 @@
-# Iwasea · 𘝞𗗚
-**A translation desk for reading and writing Tangut with Chinese and English.** Paste an inscription, read a line of the sutras, or start with a modern sentence and compose in Tangut. The translation appears first; the words and source passages that informed it are one scroll away.
+[![Iwasea. Read Tangut. Write back. Two typeset characters give the title Sea of Characters.](docs/gallery/masthead.png)](https://iwasea.runnelzhang.com/)
 
-**[Open Iwasea](https://iwasea.runnelzhang.com/)** · **Tangut ⇄ 中文 · Tangut ⇄ English** · [Start here](#run-it) · [Deploy a model-backed preview](docs/deploy.md) · [How translation works](docs/translation.md) · [Sources & licenses](public/data/SOURCES.md)
+# Iwasea
 
-| Try this | One result |
-| :--- | :--- |
-| 𘝶𗦜𘃞。 | 何以故？ · *Why is that?* |
-| The mother does not ride the horse. | 𗴺𘆝𗅋𗍰。 |
-| 两只鸟没有听见风声。 | 𗍫𘎃𗍄𗙏𗅋𗔘。 |
+**A translation desk for Tangut, Chinese and English.** Read a line of Tangut beside its Classical Chinese parallel and an English reading. Or turn the desk around: write a sentence in Chinese or English and see how its words fit together in Tangut.
 
-The first row comes from a historical parallel; its English is a modern reading. The last two are newly composed examples, not quotations. Swap a speaker, an object or a number and try again.
+[**Open the reading desk →**](https://iwasea.runnelzhang.com/) · [Copy a sample](docs/gallery/examples.txt) · [Run it yourself](#run-iwasea) · [中文说明](README.zh-CN.md)
 
-## Run it
+[![Four directions](docs/gallery/directions.svg)](#four-ways-through-the-desk) [![503 paired lines](docs/gallery/witnesses.svg)](#the-collection) [![Typeface included](docs/gallery/type.svg)](#type-and-edition)
 
-Requires **Node.js 22+**. No application-package install or remote font request is necessary.
+## Read a manuscript line
+
+![An attested line from the Avataṃsaka Sūtra, its Chinese parallel 何以故？, and its English reading “Why is that?”](docs/gallery/historical.png)
+
+Start with [the three-character question](docs/gallery/examples.txt) illustrated here. In **Tangut → Chinese**, the desk finds *何以故？* at passage 34 of the *Avataṃsaka Sūtra*, volume 77. Switch to **Tangut → English** and the same line reads *Why is that?* The Chinese is the paired historical text; the English was written for this edition. The passage identifier below the answer lets you find the line again.
+
+A single character is another way in. Look up its senses, then read passages where it actually occurs. When a nearby line is a useful parallel rather than a match, it appears as context rather than taking the place of the submitted sentence.
+
+## Write in the other direction
+
+![The mother does not ride the horse: the written Tangut signs follow the order mother, horse, not, ride.](docs/gallery/construction.png)
+
+Type **The mother does not ride the horse.** This is a newly composed sentence, not a quotation. English puts *does not* before *ride* and *horse* afterward. The Tangut construction moves the object before the verb and places the negative immediately before *ride*. All four pieces can be read in the plate above.
+
+For a different test, try **两只鸟没有听见风声** (“Two birds did not hear the sound of the wind”). The quantity, animal, sound and negation each matter. [The example sheet](docs/gallery/examples.txt) includes both the inputs and the Tangut outputs as selectable text.
+
+## Four ways through the desk
+
+| Starting text | Read or compose | API direction |
+| --- | --- | --- |
+| Tangut | Find the Chinese parallel or a Chinese interpretation | `txg-zh` |
+| Tangut | Read an English rendering and inspect its source | `txg-en` |
+| Chinese | Compose Tangut from a Chinese sentence | `zh-txg` |
+| English | Compose Tangut from an English sentence | `en-txg` |
+
+The answer comes first. Beneath it, the desk distinguishes a passage match from a word sense, numeral, productive construction or model draft. Look there to compare dictionary senses or to see why a familiar line has surfaced. Numerals, supported constructions and bundled source lookup work without a model. For unrestricted text, a configured endpoint can draft against retrieved dictionary senses and passages in all four directions.
+
+<details>
+<summary><strong>See the desk with the historical example loaded</strong></summary>
+
+![Actual Iwasea interface displaying the Tangut question, the English answer “Why is that?”, and the source passage below.](docs/gallery/reading-desk.png)
+
+</details>
+
+## The collection
+
+| Shelf | In this edition |
+| --- | --- |
+| Historical parallels | **503 aligned Tangut–Chinese passages** from UD Tangut–MiCA: 84 from the *Lotus Sūtra*, chapter 25, and 419 from the *Avataṃsaka Sūtra*, volume 77. |
+| English readings | **58 editorial readings**, prepared from the Chinese parallels for this edition. |
+| Dictionaries | **124 Chinese headwords** from Chinese Wiktionary; **508 English headwords and 658 senses** from English Wiktionary via Wiktextract. |
+| Chinese search | OpenCC character variants allow simplified and traditional spellings to retrieve the same evidence; the original passage keeps its spelling. |
+
+Bring your own compatible JSON dictionary through **Dictionaries and sources**. A file opened in the browser stays in that tab. Operators may instead set `TANGUT_DICTIONARY` to a dictionary on the server. The [source catalogue](public/data/SOURCES.md) records origins, snapshots and licenses; [translation notes](docs/translation.md) describe how passages, vocabulary and grammar reach the answer.
+
+## Run Iwasea
+
+Requires **Node.js 22 or later**. No application dependencies to install.
 
 ```sh
+git clone https://github.com/ChouYuanjue/Iwasea.git
+cd Iwasea
 npm start
 ```
 
-Open **http://127.0.0.1:3000**. This runs the offline reading and composition layer: 503 Tangut–Chinese aligned passages, 58 editorial English readings, two searchable dictionaries, numbers and small productive constructions. Noto Serif Tangut ships with the app so the same characters render on a phone or on a desktop without a Tangut font installed.
+Open **http://127.0.0.1:3000**. For model-backed translation, set `TANGUT_LLM_BASE_URL`, `TANGUT_LLM_MODEL` and, for authenticated endpoints, `TANGUT_LLM_API_KEY` **on the server**. The interface accepts an OpenAI-compatible endpoint; the browser never needs the key. See the [deployment guide](docs/deploy.md) for a DeepSeek configuration and public hosting.
 
-For unrestricted sentences, connect a model to the same server. Iwasea works with one OpenAI-compatible API endpoint. Set the gateway base URL, key and model on the server, or use an existing model endpoint. See the [deployment example](docs/deploy.md) for our DeepSeek Flash configuration. For a local endpoint:
-
-```sh
-TANGUT_LLM_BASE_URL=http://127.0.0.1:11434/v1 \
-TANGUT_LLM_MODEL=your-installed-model npm start
-```
-
-On Windows PowerShell, set `$env:TANGUT_LLM_BASE_URL` and `$env:TANGUT_LLM_MODEL`, then run `npm start`. A hosted model also needs its HTTPS URL and, if required, `TANGUT_LLM_API_KEY` in the server environment. Secrets stay server-side. The model is used automatically for text not resolved by the offline layer. A static-file copy by itself does not host a model. Small general models can produce fluent but incorrect interpretations; see [observed examples](docs/translation.md#what-the-model-test-actually-showed).
-
-## Behind a translation
-
-1. **Recover a known parallel.** A passage match links back to the aligned source. Modern Chinese paraphrases and editorial English have distinct labels.
-2. **Compose from known forms.** Cardinal numbers, third-person clauses, negation and attributed speech use productive word-order rules. An inferred sentence is never marked as a manuscript quotation.
-3. **Translate the rest by sense.** The model receives dictionary alternatives and nearby passages. For Chinese or English input, it identifies participants and predicates, queries bilingual synonyms, selects senses and realizes them in Tangut. Negation, quantities and multiple clauses get explicit checks; unreadable candidates are not offered as translations.
-4. **Inspect the evidence.** Competing word senses remain below the answer. A related quotation supplies context; it is not automatically substituted for the requested text.
-
-The same translator runs in Node and in the browser. A user-supplied Doge-style dictionary can be loaded in the tab; it stays on that device. A server operator may supply a local file via `TANGUT_DICTIONARY`. This repository does not redistribute that optional external dictionary.
-
-## Interface & checks
-
-`POST /api/translate` accepts `{ "text": "母亲不骑马。", "direction": "zh-txg", "generate": true }`. Directions: `txg-zh`, `zh-txg`, `txg-en`, `en-txg`. The response distinguishes an attested `passage`, a productive `composed` sentence, a `lexeme`, a `numeral`, and a model `draft`; `GET /api/status` reports installed data and model availability. `generate: false` performs local analysis only.
+### Use the HTTP interface
 
 ```sh
-npm test
-node scripts/check-browser.mjs   # Chromium/Edge via EDGE_PATH if needed
-node scripts/check-service.mjs   # actual production HTTP route and configured model
+curl -s http://127.0.0.1:3000/api/translate \
+  -H 'Content-Type: application/json' \
+  -d '{"direction":"en-txg","text":"The mother does not ride the horse.","generate":false}'
 ```
 
-**Origins.** This standalone product grew out of the original Tangut–Chinese translator and the [Doge Tangut plugin](https://github.com/ChouYuanjue/doge-repo/tree/master/doge-v4/tangut). The historical Glitch service is no longer the entry point.
+Read the `translation` field for the output string. With `generate: false`, the request uses only local resources; use `true` to let the configured model contribute when needed. `GET /api/status` reports the loaded resources and model availability. Run the test suite with `npm test`.
+
+## Type and edition
+
+The masthead pairs the Tangut signs for **writing** and **sea**: *Sea of Characters*, the title of a Tangut dictionary. The characters on this page are typeset with **Noto Serif Tangut** and reproduced as images, so they remain visible even in a GitHub app without a Tangut font. On the live desk the same font is served with the page, while the characters themselves remain selectable Unicode text. [Copy the texts](docs/gallery/examples.txt) or [rebuild the plates](docs/gallery/README.md).
+
+[MIT-licensed code](LICENSE) · [Data attribution and licenses](public/data/SOURCES.md) · [Bundled typeface](public/fonts)
