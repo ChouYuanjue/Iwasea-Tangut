@@ -8,11 +8,19 @@ test('exact gloss before incidental overlap, Mandarin/English share one form, ac
 test('an incomplete model selection cannot erase a family member or a second clause',async()=>{
  let plan={clauses:[{units:[{term:'elder sister'},{term:'younger brother'},{term:'give'}],end:'；'},{units:[{term:'door'},{term:'close'}],end:'。'}]};
  let replies=[plan,{choices:[{slot:2,ids:[0]},{slot:1,ids:[99]},{slot:4,ids:[0]}]}];
- const r=await groundedDraft('Sister gave something; then she shut a door.','en-txg',engine,async()=>JSON.stringify(replies.shift()),legacy);
+ const r=await groundedDraft('Sister gave something; then she shut a door.','en-txg',engine,async()=>JSON.stringify(replies.shift()),legacy,{audit:false});
  assert.equal(r.translation,'𘜁𘈎𘓯；𗉧𗖎。');
 });
 test('a reverse request consumes only the supplied script and independent evidence',async()=>{
  let messages;const r=await groundedDraft('𗉧𗖎。','txg-en',engine,async m=>{messages=m;return '{"translation":"Close the door."}';},legacy);
  assert.equal(r.translation,'Close the door.');const p=JSON.parse(messages[1].content);
  assert.equal(p.source,'𗉧𗖎。');assert.deepEqual(p.senses[0][1],['door']);assert.equal(p.original,undefined);assert.equal(p.history,undefined);
+});
+test('blind check accepts a paraphrase and optional verification outages preserve a completed draft',async()=>{
+ const clauses=[{units:[{term:'elder sister'},{term:'door'},{term:'close'},{term:'before'},{term:'rain'}],end:'。'}];
+ for(const fail of [false,true]){
+  const seen=[];const chat=async m=>{seen.push(m);if(seen.length===1)return JSON.stringify({clauses});if(seen.length===2)return '{"choices":[]}';
+   if(seen.length===3){assert.ok(!m[1].content.includes('A new English source'));if(fail)throw Object.assign(Error('upstream'),{code:'provider-timeout'});return '{"translation":"The sister closes the door before it rains."}';}return '{"faithful":true,"loss":""}';};
+  const r=await groundedDraft('A new English source including five concepts.','en-txg',engine,chat,legacy);assert.equal(r.translation,'𘜁𗉧𗖎𗂥𗼮。');assert.equal(seen.length,fail?3:4);
+ }
 });
