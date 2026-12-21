@@ -1,6 +1,7 @@
+import {createEnglish} from './english.mjs';
 import {numeral,numeralSource} from './numerals.mjs';
 // Shared browser / Node translation core. All indexing and private dictionaries stay local.
-export const directions=['txg-zh','zh-txg'];
+export const directions=['txg-zh','zh-txg','txg-en','en-txg'];
 const tangut=/^[\u{17000}-\u{187ff}\u{18d00}-\u{18d7f}]+$/u;
 const decoration=/^[\p{P}\p{Z}\s]$/u;
 const wholeHan=/\p{Script=Han}/u;
@@ -9,8 +10,8 @@ const cleanSense=s=>String(s??'').trim();
 const zhKeys=s=>[s,...s.split(/[，,；;、／/]/u),s.replace(/[（(][^（）()]+[）)]/gu,'')].map(cleanSense).filter(x=>x&&x.length<=28&&wholeHan.test(x));
 function triePut(root,k,v){let t=root;for(const c of k){if(!t.has(c))t.set(c,new Map());t=t.get(c);}if(!t.has(null))t.set(null,[]);t.get(null).push(v);}
 const grams=str=>{const a=[...str];return new Set(a.slice(1).map((v,i)=>a[i]+v));};
-export function createTranslator({passages,lexicon,fold={},extra=[],readings={}}){
-  const learned={...fold};
+export function createTranslator({passages,lexicon,fold={},extra=[],readings={},englishLexicon=[],englishReadings={}}){
+  const en=createEnglish({passages,englishLexicon,englishReadings,extra}); const learned={...fold};
   function key(s){let out='',prev='';for(const c of s.trim().normalize('NFC')){if(decoration.test(c)||/[\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u.test(c))continue;const n=c==='𖿠'&&tangut.test(prev)?prev:(learned[c]??c);out+=n;prev=n;}return out;}
   const trees=[new Map(),new Map()], exact=[new Map(),new Map()];
   const rows=passages.map(p=>({...p,keys:[key(p.txg),key(p.zh)]}));
@@ -23,6 +24,7 @@ export function createTranslator({passages,lexicon,fold={},extra=[],readings={}}
     const keys=new Set(ss.flatMap(zhKeys).map(key).filter(Boolean));for(const v of keys)triePut(trees[1],v,entry);
   }
   for(const e of lexicon)add(e.txg,e.senses,{kind:'wiki',rev:e.rev});
+  for(const e of englishLexicon)if(e.zh)add(e.txg,e.zh,{kind:"enwiki-zh",title:e.txg});
   for(const e of extra)add(e.word??e.character??e.txg,Array.isArray(e.senses)?e.senses:[e.explanationCN],{kind:'user'});
   const output=(entry,d)=>d?entry.txg:entry.senses.join('；');
   const view=p=>({id:p.id,txg:p.txg,zh:p.zh,...(readings[p.id]?{modern:readings[p.id]}:{})});
@@ -32,6 +34,7 @@ export function createTranslator({passages,lexicon,fold={},extra=[],readings={}}
     if([...text].length>2000)throw Error('每次最多输入 2,000 个字符。');
     if(direction==='auto')direction=/[\u{17000}-\u{187ff}\u{18d00}-\u{18d7f}]/u.test(text)?'txg-zh':'zh-txg';
     if(!directions.includes(direction))throw Error('请选择正确的翻译方向。');
+    if(direction==='txg-en'||direction==='en-txg')return en.analyze(text,direction);
     const d=directions.indexOf(direction),k=key(text);
     const number=numeral(text,d);if(number && (number.number>9 || /^[0-9]+$/.test(text.trim())))return {direction,kind:'numeral',translation:d?number.txg:number.zh,number:number.number,source:numeralSource,alternatives:[],segments:[],unknown:[],passages:[]};
     if(!k||!(d?wholeHan.test(k):[...k].some(c=>tangut.test(c))))throw Error(d?'请输入中文；西夏文请切换方向。':'请输入西夏文字；中文请切换方向，私用区旧编码请先转 Unicode。');
@@ -60,5 +63,5 @@ export function createTranslator({passages,lexicon,fold={},extra=[],readings={}}
       .filter(o=>o.score>0).sort((a,b)=>b.score-a.score).slice(0,4).map(({p})=>view(p));
     return {direction,kind,translation:single?words[0].choices[0].value:'',alternatives:single?words[0].choices.slice(1).map(c=>c.value):[],passages:related,segments,unknown};
   }
-  return {analyze,stats:{passages:rows.length,entries:entries.length}};
+  return {analyze,stats:{passages:rows.length,entries:entries.length,englishEntries:en.count,englishReadings:en.examples}};
 }
