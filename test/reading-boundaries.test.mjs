@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { ProviderError } from '../lib/draft.mjs';
 import { readPhrases } from '../lib/phrase-reader.mjs';
 
 const senses = {
@@ -12,7 +13,7 @@ const components = ['part:𗜐', 'part:𗕂'];
 async function read(source, identify) {
   const calls = [];
   const text = await readPhrases(source, senses, 'en', (_, data) => {
-    calls.push(data);
+    calls.push(JSON.parse(JSON.stringify(data)));
     return data.descriptions ? identify() : { translation: 'ok' };
   });
   assert.equal(text, 'ok');
@@ -58,7 +59,7 @@ test('invalid names lose only their own label, never their component evidence', 
 });
 
 test('failed or misaligned identification still allows the passage request', async () => {
-  for (const identify of [() => Promise.reject(new Error('offline')), () => ({ names: [] })]) {
+  for (const identify of [() => Promise.reject(new ProviderError('provider-output')), () => ({ names: [] })]) {
     const [, { clauses: [clause] }] = await read('「𗜐𗕂」', identify);
     assert.deepEqual(clause.fields, [[{ components }]]);
   }
@@ -84,4 +85,13 @@ test('above the identification limit all compounds keep their components', async
   const calls = await read(chars.map((c) => `「𗜐${c}」`).join(' '));
   assert.equal(calls.length, 1);
   assert.deepEqual(calls[0].clauses[0].fields, chars.map((c) => [{ components: ['part:𗜐', `part:${c}`] }]));
+});
+
+test('terminal identification errors do not trigger another provider call', async () => {
+  for (const code of ['provider-auth','provider-quota','provider-timeout','provider-unavailable']) {
+    let calls=0;
+    const error=new ProviderError(code);
+    await assert.rejects(readPhrases('「𗜐𗕂」',senses,'en',async()=>{calls++;throw error;}), e=>e===error);
+    assert.equal(calls,1);
+  }
 });
