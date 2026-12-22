@@ -3,7 +3,7 @@ const T=/[\u{17000}-\u{187ff}\u{18d00}-\u{18d7f}]/u,ishan=/\p{Script=Han}/u;
 const words=s=>s.toLowerCase().match(/[\p{L}\p{M}\p{N}]+(?:[’'][\p{L}\p{M}]+)*/gu)??[];
 const txkey=s=>[...s.normalize('NFC')].filter(c=>!/[\p{P}\p{Z}\s\uFE00-\uFE0F\u{E0100}-\u{E01EF}]/u.test(c)).join('');
 const small='zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen'.split(' '), tens='- - twenty thirty forty fifty sixty seventy eighty ninety'.split(' ');
-function spell(n){return n<20?small[n]:n<100?tens[Math.floor(n/10)]+(n%10?' '+small[n%10]:''):n<1000?small[Math.floor(n/100)]+' hundred'+(n%100?' '+spell(n%100):''):small[Math.floor(n/1000)]+' thousand'+(n%1000?' '+spell(n%1000):'');}
+export function spell(n){return n<20?small[n]:n<100?tens[Math.floor(n/10)]+(n%10?' '+small[n%10]:''):n<1000?small[Math.floor(n/100)]+' hundred'+(n%100?' '+spell(n%100):''):small[Math.floor(n/1000)]+' thousand'+(n%1000?' '+spell(n%1000):'');}
 const nums=new Map();for(let i=1;i<10000;i++)nums.set(spell(i),i);
 const append=(m,k,v)=>{if(!k)return;if(!m.has(k))m.set(k,[]);m.get(k).push(v);};
 const enKey=s=>words(s).join(' ');
