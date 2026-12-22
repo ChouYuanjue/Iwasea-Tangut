@@ -28,3 +28,45 @@ table and training windows. It counts proposed spans at annotated positions
 before overlap resolution. It does not estimate precision on unlabelled
 text. Names and quotations can occur in the independent historical index.
 Neither the index nor the alternate glossary is a gold translation.
+
+## Whole-name retrieval
+
+The optional whole-name index scores complete Chinese spellings against sparse Tangut-to-Chinese character correspondences. It combines sound loans, dictionary glosses, pinyin, historical phonological categories and name frequency in historical texts. A logistic classifier scores boundaries using neighbouring glyphs and the gap between competing spellings. Non-overlapping proposals enter the Chinese draft as tentative readings. Exact dictionary forms are excluded from these suggestions. The older phonetic reader remains available for passage review.
+
+### Masked evaluation
+
+Hold out names by Chinese spelling across three folds. Hide their Tangut forms from the compound list at evaluation time. A missing annotation means at least one character lacks the expected quoted sound loan. All 101 such occurrences in fold 0 have full entries in the intact dictionary. Independent Chinese texts and name lists can contain the answer. Counts are occurrences, including repeated names. A hit requires both boundaries and the Chinese spelling.
+
+| Fold | Missing | Previous top 3 (0.68) | Previous top 3 (0.35) | Whole top 1 | Whole top 3 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 | 101 | 18 | 36 | 35 | 45 |
+| 1 | 98 | 10 | 28 | 33 | 41 |
+| 2 | 108 | 9 | 27 | 40 | 44 |
+| Total | 307 | 37 | 91 | 108 | 130 |
+
+The previous ordered reader uses 0.68 for unlisted forms. The raw detector accepts 0.35. On fold 0 the new reader proposes 63 of the 101 boundaries. In the full fold, 19 proposals do not align with an annotation, compared with 101 and 288 at the two earlier thresholds. Unlabelled spans may include genuine names.
+
+The prompt check forces a draft request and captures it before any provider call. It checks the name suggestions only. In a control of the first 1,000 distinct two-glyph compounds excluding explicit name, surname and transcription labels, 0 triggered suggestions with dictionary lookup and 52 did when their entries were removed. These controls are approximate. Final translation accuracy requires separate evaluation.
+
+### Build and run
+
+Use the inputs above plus NumPy. Add beiqishu, beishi, chenshu, liangshu, nanqishu, nanshi, songshu, suishu, weishu and zhoushu JSON files from the histories collection. Under nine/ supply jieba.txt (Jieba dictionary with nr tags), thu.txt (THUOCL personal names), and trad.json (simplified characters mapped to traditional forms). Install tshet-uinh for the rime table. Run from .resources/verbs.
+
+```sh
+(cd nine && node ../../../scripts/build-rimes.cjs)
+for fold in 0 1 2
+do
+  d=nine/f$fold
+  python ../../scripts/fit-phonetic.py --fold "$fold" --out "$d"
+  python ../../scripts/fit-whole.py "$d"
+  node ../../scripts/name-features.mjs "$d"
+  python ../../scripts/fit-boundaries.py "$d"
+done
+node ../../scripts/eval-names.mjs nine/f0 nine/f1 nine/f2
+cp nine/f0/ranked.json.gz ../phonetic.json.gz
+cp nine/f0/whole.gz ../whole.gz
+cp nine/f0/contexts.json.gz ../contexts.json.gz
+node ../../scripts/check-name-prompts.mjs nine/f0/masked-names.json
+```
+
+Restart the service after installing the matched pair of indexes. The running release uses fold 0. Keep training inputs and evaluation labels outside the public directory.

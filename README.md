@@ -54,6 +54,8 @@ A pair of Tangut characters may spell a speaker’s name even when each characte
 
 Exact readings take priority. If none match, the reader takes up to eight likely pronunciation sequences and searches names of the same length under the same first syllable. It compares the remaining sounds by their initials and first vowels. The index is built on the first miss and reused for later lines. The resulting spellings are candidates for contextual review. [Build the optional indexes and check their coverage](docs/phonetic-readings.md).
 
+When the dictionary has no entry for a whole name, Iwasea also searches for the name as a unit. It combines character readings, historical sound correspondences and spellings found in biographies, then checks where the name begins and ends. The translator sees up to three suggestions alongside the ordinary senses. In a [masked retrieval test](docs/phonetic-readings.md#masked-evaluation), the correct spelling appeared in the first three suggestions at **45 of 101** positions, up from **18** with the previous reading threshold. This measures candidate retrieval before translation.
+
 ### Plan the clause, then choose the characters
 
 For a new sentence, the planner starts with each clause’s participants, action, quantity, time and polarity. Chinese and English inputs share the same plan. Each meaning unit carries lookup terms in both languages, so the index can retrieve several Tangut senses and forms for the model to choose from.
