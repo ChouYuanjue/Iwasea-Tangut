@@ -33,3 +33,24 @@ The miner drops dictionaries, mixed or poorly aligned sources, damaged text, exa
 | adaptive | 2,936 / 4,852 | 51 / 89 |
 
 Even though target positions improve the dictionary result, they hurt the cross-source check. The gain from allowing reversed order over `forward` is only one first choice on the latter. Keep the generator offline until candidate selection and translation of independently sampled full sentences improve. Neither table measures sentence accuracy or the intelligibility of new technical terms.
+
+## Can repeated spellings rerank the existing pool?
+
+Use the same 32 TDO shards linked above as **unlabelled input**, not as a test set. Create `.resources` first. Tested with Python 3.13.5 and Node 22.19.0:
+
+```sh
+python -X utf8 scripts/mine-compound-evidence.py --forms path/to/tdo/docs/data .resources/forms.json
+node scripts/probe-compounds.mjs --forms .resources/forms.json
+```
+
+This separate path uses only work, location and original text. Removing every other field reproduced the file byte for byte. Apply the work exclusions above plus 新集掌上碎金, require a location and at least six Tangut characters, and discard all copies of duplicate run sequences and records sharing an eight-character run within this pool. Count adjacent characters without crossing punctuation or records. For a negative control, shuffle each contiguous run separately (sorted records, Python `Random(42)`), preserving character counts. Of 4,287 retained segments, the resulting inventories contain 6,319 real and 4,738 shuffled bigrams found in at least two work families each. Neither inventory contains glosses, alignments or sentences.
+
+Assumption: a held-out spelling may occur in external unlabelled text, and recurrence across works makes a generated spelling more plausible. Double its `adaptive` score once if present, otherwise leave it alone. No filtering or new candidates. The dictionary split and training are unchanged; `--forms` cannot be combined with `--external`.
+
+| Dictionary five-fold (9,461) | Queries with a supported candidate | First | Top five | First gained / lost | Top five gained / lost |
+|---|---:|---:|---:|---:|---:|
+| adaptive | — | 2,936 | 4,852 | — | — |
+| real | 4,353 | 3,069 | 4,913 | 153 / 20 | 67 / 6 |
+| shuffled | 3,211 | 2,920 | 4,852 | 13 / 29 | 7 / 7 |
+
+All three answer 8,627 queries and contain a recorded answer for 6,285. Real first/top-five net gains by fold: +25/+16, +20/+6, +31/+9, +32/+17, +25/+13. Recurrence can favor the wrong order: in fold 0, 𘓐𘜔 displaced 𘜔𘓐 from first to second. Repeated substrings can straddle word boundaries or fit a different meaning. The single shuffle is not coverage-matched or a significance test. TDO examples were selected for lexicographic use and may overlap dictionary sources. This measures reranking with access to external spellings, not recovery of never-attested forms, independent TDO validation or sentence translation.

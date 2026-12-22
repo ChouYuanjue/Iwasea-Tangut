@@ -121,7 +121,14 @@ function positional(data) {
     return { ranked: A.flatMap(([x, u]) => B.map(([y, v]) => [x + y, u * v])).sort(order) };
   };
 }
-function evaluate(external) {
+// Fixed bonus, never a filter or a source of new candidates.
+function rerank(ranked, forms) {
+  return ranked.map(([t, score]) => [t, forms.has(t) ? 2 * score : score]).sort(order);
+}
+function evaluate(external, evidence) {
+  assert(!(external && evidence));
+  const methods = ['literal', 'positional', 'bag', 'forward', 'aligned', 'adaptive'];
+  if (evidence) methods.push('real', 'shuffled');
   const audit = [],
     sizes = [];
   for (let k = 0; k < (external ? 1 : 5); k++) {
@@ -144,17 +151,27 @@ function evaluate(external) {
         L = literal(z),
         B = bag(z),
         F = model(z, true);
-      const record = { fold: k };
+      const record = { fold: k },
+        adaptive = model(z, false, true);
       for (const [name, { ranked }] of Object.entries({
         literal: L,
         positional: pos(z),
         bag: B,
         forward: F,
         aligned: M,
-        adaptive: model(z, false, true),
+        adaptive,
+        ...(evidence && {
+          real: { ranked: rerank(adaptive.ranked, evidence.real) },
+          shuffled: { ranked: rerank(adaptive.ranked, evidence.shuffled) },
+        }),
       })) {
         const i = ranked.findIndex(([t]) => gold.has(t));
         record[name] = { top: ranked.length > 0, rank: i < 0 ? null : i + 1 };
+        if (evidence?.[name]) {
+          assert.equal(ranked.length, adaptive.ranked.length);
+          assert.equal(i < 0, record.adaptive.rank === null);
+          record[name].supported = ranked.some(([t]) => evidence[name].has(t));
+        }
       }
 
       audit.push(record);
@@ -162,7 +179,7 @@ function evaluate(external) {
   }
   function stats(d) {
     return Object.fromEntries(
-      ['literal', 'positional', 'bag', 'forward', 'aligned', 'adaptive'].map((m) => {
+      methods.map((m) => {
         const n = (f) => d.filter((r) => f(r[m])).length;
         return [
           m,
@@ -188,15 +205,43 @@ function evaluate(external) {
     },
     all: stats(audit),
     bothLiteral: stats(audit.filter((r) => r.literal.top)),
-    perFold: sizes.map((_, i) => stats(audit.filter((r) => r.fold === i)).aligned),
+    perFold: sizes.map((_, i) => {
+      const { aligned, adaptive, real, shuffled } = stats(audit.filter((r) => r.fold === i));
+      return evidence ? { adaptive, real, shuffled } : aligned;
+    }),
   };
+  if (evidence) {
+    summary.pairedVsAdaptive = {};
+    for (const m of ['real', 'shuffled']) {
+      const changes = (k) => {
+        const hit = (v) => v.rank !== null && v.rank <= k;
+        return {
+          gained: audit.filter((r) => hit(r[m]) && !hit(r.adaptive)).length,
+          lost: audit.filter((r) => !hit(r[m]) && hit(r.adaptive)).length,
+        };
+      };
+      summary.pairedVsAdaptive[m] = {
+        supportedQueries: audit.filter((r) => r[m].supported).length,
+        hit1: changes(1),
+        hit5: changes(5),
+      };
+    }
+  }
   console.log(JSON.stringify(summary, null, 2));
 }
 const args = process.argv.slice(2);
-if (args[0] === '--external') {
+if (args[0] === '--forms') {
+  if (args.length !== 2) throw Error('Expected --forms forms.json (dictionary folds only)');
+  const { real, shuffled } = JSON.parse(await readFile(args[1], 'utf8'));
+  for (const list of [real, shuffled]) {
+    assert(Array.isArray(list));
+    for (const t of list) assert(typeof t === 'string' && /^\p{Script=Tangut}{2}$/u.test(t));
+  }
+  evaluate(null, { real: new Set(real), shuffled: new Set(shuffled) });
+} else if (args[0] === '--external') {
+  if (args.length !== 2) throw Error('Expected --external path/to/candidates.tsv only');
   // For example: two columns of candidate alignments from a separate corpus.
   const known = new Set(entries.flatMap((r) => [r.txg, ...r.zh.map(canonical)]));
-  if (!args[1]) throw Error('Expected --external path/to/candidates.tsv');
   const external = [];
   for (const line of (await readFile(args[1], 'utf8')).replace(/^\uFEFF/u, '').split(/\r?\n/u)) {
     const [t, z] = line.split('\t');
