@@ -48,6 +48,12 @@ Beneath each answer, the desk shows its source: a passage, dictionary sense, num
 
 Iwasea indexes each Tangut transcription alongside its Classical Chinese parallel and passage identifier. Search folds Chinese character variants and punctuation; the result displays the original text with its modern Chinese and English readings where available. The concordance returns exact passages and shows related lines as context. Numerals, common constructions and reported speech can also be resolved locally: the horse belongs to *ride*, and the negative applies to the action.
 
+### When a word spells a name
+
+A pair of Tangut characters may spell a speaker’s name even when each character has a plausible meaning of its own. For Chinese readings, Iwasea scores spans of two to four characters using their position, neighbours and recorded sound loans. It then looks for Chinese names that match the possible pronunciations. A parallel passage can help identify the speaker before a quotation.
+
+Exact readings take priority. If none match, the reader takes up to eight likely pronunciation sequences and searches names of the same length under the same first syllable. It compares the remaining sounds by their initials and first vowels. The index is built on the first miss and reused for later lines. The resulting spellings are candidates for contextual review. [Build the optional indexes and check their coverage](docs/phonetic-readings.md).
+
 ### Plan the clause, then choose the characters
 
 For a new sentence, the planner starts with each clause’s participants, action, quantity, time and polarity. Chinese and English inputs share the same plan. Each meaning unit carries lookup terms in both languages, so the index can retrieve several Tangut senses and forms for the model to choose from.
@@ -77,8 +83,9 @@ Load a compatible JSON dictionary through **Dictionaries and sources** for the c
 Requires **Node.js 22 or later**. Run:
 
 ```sh
-git clone https://github.com/ChouYuanjue/Iwasea.git
-cd Iwasea
+git clone https://github.com/ChouYuanjue/Iwasea-Tangut.git
+cd Iwasea-Tangut
+
 npm start
 ```
 
