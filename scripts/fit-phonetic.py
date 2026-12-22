@@ -36,6 +36,14 @@ rows = [
 from sklearn.feature_extraction import DictVectorizer
 from sklearn.linear_model import LogisticRegression
 import hashlib
+import argparse
+from pathlib import Path
+
+parser = argparse.ArgumentParser()
+parser.add_argument("--fold", type=int, choices=(0, 1, 2), default=0)
+parser.add_argument("--out", type=Path, default=Path("."))
+args = parser.parse_args()
+args.out.mkdir(parents=True, exist_ok=True)
 
 history = "\n".join(r["content"] for r in books)
 fam = [
@@ -86,7 +94,7 @@ ex = list(examples())
 testnames = {
     n
     for t, i, k, n, y, f in ex
-    if y and int(hashlib.md5(n.encode()).hexdigest(), 16) % 3 == 0
+    if y and int(hashlib.md5(n.encode()).hexdigest(), 16) % 3 == args.fold
 }
 hidden = {x for x, n in pairs.items() if n in testnames}
 from pathlib import Path
@@ -244,7 +252,7 @@ def export():
         },
     )
     print("bank", len(att), len(lex))
-    with gzip.open("phonetic.json.gz", "wt", encoding="utf8") as fh:
+    with gzip.open(args.out / "phonetic.json.gz", "wt", encoding="utf8") as fh:
         json.dump(data, fh, ensure_ascii=False)
 
 
@@ -265,8 +273,13 @@ for t, i, k, n, y, f in test:
             ),
         )
     )
-json.dump(mask, open("masked-names.json", "w"))
+json.dump(mask, open(args.out / "masked-names.json", "w"))
 print(len(mask), len(train))
+by_text = {}
+for text, i, k, name, positive, _ in train:
+    if positive:
+        by_text.setdefault(text, []).append([i, k, name])
+(args.out / "windows.json").write_text(json.dumps(by_text), encoding="utf8")
 
 records = []
 for f in [
@@ -305,5 +318,5 @@ D = json.load(gzip.open("../../lib/tangutdata.json.gz"))
 han = set(re.findall("[一-龥]", "".join(r[1] for r in D["compounds"] + D["chars"])))
 fold = {g: cc(g) for g in han if cc(g) != g}
 print(len(records), len(fold))
-with gzip.open("contexts.json.gz", "wt", encoding="utf8") as f:
+with gzip.open(args.out / "contexts.json.gz", "wt", encoding="utf8") as f:
     json.dump([fold, records], f, ensure_ascii=False)
