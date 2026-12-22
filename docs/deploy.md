@@ -63,3 +63,14 @@ Public AI accepts up to **12 incoming translation requests per IP in any rolling
 3. Exercise the other three directions with independent unstored sentences. Verify an offline control such as **母亲不骑马。**, which must not consume model quota.
 
 Iwasea requests a JSON object and can fall back to a plain chat prompt if a compatible API does not implement JSON mode. It only uses the final response content, not a reasoning trace or tool call. Authentication, unknown models, quota exhaustion, timeouts and unreadable answers get distinct statuses. The private preview permits two concurrent drafts and 24 model-starting requests per 15 minutes; offline results remain available. An unrecognized source and the selected evidence are sent to your configured gateway. Before allowing public use, review the gateway's terms and add explicit visitor consent and per-user usage limits.
+
+## Contextual Chinese readings
+
+The server optionally loads `.resources/context-glosses.json` at startup.
+To build it from a local aligned TSV, run
+`python scripts/fit-context-glosses.py segments.tsv .resources/context-glosses.json`.
+The TSV needs key, tx, zh, category, family, source and shared8 columns.
+Use `--exclude manifest.json` for held-out IDs and repeat `--exclude-family NAME`
+for held-out works. Keep the resulting glyph hints outside public assets.
+Removing the file and restarting restores the single-pass lexical reader.
+A matching narrative cue can add one model request per Chinese reading chunk.
