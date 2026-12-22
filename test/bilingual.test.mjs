@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadTranslator } from '../lib/core.mjs';
-import { entry } from '../lib/bilingual.mjs';
+import { entry, reconcileQuantity } from '../lib/bilingual.mjs';
 import { buildSenseIndex } from '../lib/character-grounding.mjs';
 import { groundedDraft } from '../lib/grounded-draft.mjs';
 
@@ -75,4 +75,43 @@ test('English rereading sees only the actual glyphs and independent Chinese evid
   );
   assert.equal(seen[1].provisional, '治国与学业。');
   assert.equal(r.translation, 'Government and learning.');
+});
+
+test('short quantities do not inherit the gloss or reverse key of a longer form', () => {
+  for (const [short, zh, en, long, longZh, longEn] of [
+    ['𘕕𗤒', '三年', 'three years', '𗰗𘕕𗤒', '十三年', 'thirteen years'],
+    ['𘈩𗤒', '一年', 'one year', '𗰗𘈩𗤒', '十一年', 'eleven years'],
+    ['𗤁𗍬', '六兩', 'six taels', '𗰗𗤁𗍬', '十六兩', 'sixteen taels'],
+    ['𘈩𗿳', '一時', "one o'clock", '𗰗𘈩𗿳', '十一時', "eleven o'clock"],
+    ['𗰗𗥃', '十四', 'fourteen', '𗍫𗰗𗥃', '二十四', 'twenty four'],
+    ['𗰗𘉋', '十八', 'eighteen', '𗍫𗰗𘉋', '二十八', 'twenty eight'],
+    ['𗰗𘈩', '十一', 'eleven', '𗍫𗰗𘈩', '二十一', 'twenty one'],
+  ]) {
+    for (const [lang, gloss, other] of [
+      ['zh', zh, longZh],
+      ['en', en, longEn],
+    ]) {
+      assert.equal(engine.analyze(short, 'txg-' + lang).translation.toLowerCase().split('; ')[0], gloss);
+      assert.equal(engine.analyze(long, 'txg-' + lang).translation.toLowerCase(), other);
+      assert.ok(engine.senses.lookup(short)[lang].includes(gloss));
+      assert.ok(!engine.senses.exact(other).some((r) => r.form === short));
+      assert.ok(engine.senses.exact(gloss).some((r) => r.form === short));
+    }
+  }
+  assert.equal(engine.analyze('三年', 'zh-txg').translation, '𘕕𗤒');
+  assert.equal(engine.analyze('three years', 'en-txg').translation, '𘕕𗤒');
+  assert.equal(engine.analyze('十三年', 'zh-txg').translation, '𗰗𘕕𗤒');
+  assert.equal(engine.analyze('thirteen years', 'en-txg').translation, '𗰗𘕕𗤒');
+});
+
+test('require a matching longer dictionary witness; leave unrelated words and raw data alone', () => {
+  const row = ['𗍫𗤒', '十二年', 'Twelve years', 'reading'];
+  const byForm = new Map();
+  assert.equal(reconcileQuantity(row, byForm), row);
+  byForm.set('𗰗𗍫𗤒', ['𗰗𗍫𗤒', '十二年', 'a dozen years']);
+  assert.equal(reconcileQuantity(row, byForm), row);
+  byForm.set('𗰗𗍫𗤒', ['𗰗𗍫𗤒', '十二年', 'Twelve years']);
+  assert.deepEqual(reconcileQuantity(row, byForm), ['𗍫𗤒', '二年', 'two years', 'reading']);
+  assert.equal(row[1], '十二年');
+  assert.deepEqual(engine.senses.lookup('𘊝𗤳').zh, ['百姓']);
 });
