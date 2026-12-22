@@ -1,10 +1,12 @@
 """Extract weak 2x2 alignments from a local wjhuah/tdo docs/data directory.
 Usage: python scripts/mine-compound-evidence.py path/to/docs/data output.tsv
+       python scripts/mine-compound-evidence.py --forms path/to/docs/data forms.json
 No example text or automatic translation is added to the application.
 """
 import csv
 import gzip
 import json
+import random
 import re
 import sys
 from collections import defaultdict
@@ -29,26 +31,67 @@ han = re.compile(r'[㐀-䶿一-鿿]')
 tangut = re.compile(r'[\U00017000-\U000187ff\U00018d00-\U00018d7f]')
 
 
-def collect(directory):
-    seen, shared, pool = set(), defaultdict(set), {}
+def examples(directory):
     for i in range(32):
         with gzip.open(directory / f'examples-{i:02x}.json.gz', 'rt', encoding='utf8') as f:
-            shard = json.load(f)
-        for key, row in shard.items():
-            tx = ''.join(tangut.findall(row['text']))
-            for fragment in grams(tx, 8):
-                shared[fragment].add(key)
-            zh = next((r['text'] for r in row['translations'] if r['lang'] == 'zh'), '')
-            size = len(han.findall(zh))
-            work = row['work']
-            if work in excluded or not row['location'] or tx in seen:
-                continue
-            if len(tx) < 6 or size < 4 or not 0.45 <= size / len(tx) <= 1.8:
-                continue
-            if re.search(r'□|…|\?|〔|\[|—|�|之谓|之謂', zh):
-                continue
-            seen.add(tx)
-            pool[key] = (tx, zh, family.get(work, work))
+            yield from json.load(f).items()
+
+
+def repeated_forms(rows):
+    # Separate from collect(): even eligibility must not depend on translations.
+    runs = re.compile(tangut.pattern + '+')
+    pool, shared = {}, defaultdict(set)
+    for _, row in rows:
+        work = row['work']
+        if work in excluded or work == '新集掌上碎金' or not row['location']:
+            continue
+        text = tuple(runs.findall(row['text']))
+        if sum(map(len, text)) < 6:
+            continue
+        pool.setdefault(text, []).append(family.get(work, work))
+        for run in text:
+            for fragment in grams(run, 8):
+                shared[fragment].add(text)
+    for texts in shared.values():
+        if len(texts) > 1:
+            for text in texts:
+                pool.pop(text, None)
+
+    rng = random.Random(42)
+    support = {'real': defaultdict(set), 'shuffled': defaultdict(set)}
+    kept = 0
+    for text, works in sorted(pool.items()):
+        if len(works) != 1:
+            continue
+        kept += 1
+        for run in text:
+            chars = list(run)
+            rng.shuffle(chars)
+            for name, sequence in [('real', run), ('shuffled', ''.join(chars))]:
+                for form in grams(sequence, 2):
+                    support[name][form].add(works[0])
+    print(f'{kept} segments')
+    return {name: sorted(s for s, works in counts.items() if len(works) >= 2)
+            for name, counts in support.items()}
+
+
+def collect(directory):
+    seen, shared, pool = set(), defaultdict(set), {}
+    for key, row in examples(directory):
+        tx = ''.join(tangut.findall(row['text']))
+        for fragment in grams(tx, 8):
+            shared[fragment].add(key)
+        zh = next((r['text'] for r in row['translations'] if r['lang'] == 'zh'), '')
+        size = len(han.findall(zh))
+        work = row['work']
+        if work in excluded or not row['location'] or tx in seen:
+            continue
+        if len(tx) < 6 or size < 4 or not 0.45 <= size / len(tx) <= 1.8:
+            continue
+        if re.search(r'□|…|\?|〔|\[|—|�|之谓|之謂', zh):
+            continue
+        seen.add(tx)
+        pool[key] = (tx, zh, family.get(work, work))
     for ids in shared.values():
         if len(ids) > 1:
             for key in ids:
@@ -77,6 +120,11 @@ def candidates(pool):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == '--forms':
+        forms = repeated_forms(examples(Path(sys.argv[2])))
+        Path(sys.argv[3]).write_text(json.dumps(forms, ensure_ascii=False), encoding='utf8')
+        print({name: len(values) for name, values in forms.items()})
+        sys.exit()
     pool = collect(Path(sys.argv[1]))
     pairs = list(candidates(pool))
     with open(sys.argv[2], 'w', encoding='utf8', newline='') as output:
